@@ -10,11 +10,15 @@ import {
   matchSearchLinks,
   normalizeDocPathname,
   normalizeTocHeadings,
+  parseTocSnapshot,
   prepareSearchIndex,
   resolveBreadcrumbs,
   resolvePager,
+  resolveTocBootSnapshot,
   searchDocs,
   selectActiveTocHeading,
+  shouldRestoreDocumentSnapshot,
+  shouldRestoreTocSnapshot,
   slugifySectionTitle,
   stepActiveIndex,
 } from "./docs-ui";
@@ -198,6 +202,85 @@ test("normalizeTocHeadings filters invalid levels, blanks, and duplicate IDs", (
     { id: "intro", text: "Introduction", level: 2 },
     { id: "sub", text: "Details", level: 3 },
   ]);
+});
+
+test("parses a stored TOC snapshot and clamps its progress", () => {
+  assert.deepEqual(
+    parseTocSnapshot('{"id":"map","progress":140,"backToTop":true}'),
+    { id: "map", progress: 100, backToTop: true },
+  );
+  assert.deepEqual(
+    parseTocSnapshot('{"id":"map","progress":-4}'),
+    { id: "map", progress: 0, backToTop: false },
+  );
+});
+
+test("rejects malformed TOC snapshots", () => {
+  assert.equal(parseTocSnapshot(null), null);
+  assert.equal(parseTocSnapshot("not json"), null);
+  assert.equal(parseTocSnapshot("[]"), null);
+  assert.equal(parseTocSnapshot('{"progress":10}'), null);
+  assert.equal(parseTocSnapshot('{"id":"   "}'), null);
+});
+
+test("restores a snapshot only when its heading still exists", () => {
+  const raw = '{"id":"map","progress":10,"backToTop":false}';
+  assert.deepEqual(resolveTocBootSnapshot(raw, new Set(["map"])), {
+    id: "map",
+    progress: 10,
+    backToTop: false,
+  });
+  assert.equal(resolveTocBootSnapshot(raw, new Set(["other"])), null);
+});
+
+test("restores snapshots only on reload or back-forward", () => {
+  assert.equal(shouldRestoreTocSnapshot("reload"), true);
+  assert.equal(shouldRestoreTocSnapshot("back_forward"), true);
+  assert.equal(shouldRestoreTocSnapshot("navigate"), false);
+  assert.equal(shouldRestoreTocSnapshot("prerender"), false);
+});
+
+test("restores a document snapshot only before the first route change", () => {
+  const visited = new Set<string>();
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/a", "reload", visited),
+    true,
+  );
+  // StrictMode re-runs the mount effect for the same pathname.
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/a", "reload", visited),
+    true,
+  );
+  // SPA navigation away: the navigation entry still says "reload".
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/b", "reload", visited),
+    false,
+  );
+  // SPA navigation back to the original pathname is still a route change.
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/a", "reload", visited),
+    false,
+  );
+  // A fresh document that loaded via a plain navigation never restores.
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/a", "navigate", new Set()),
+    false,
+  );
+});
+
+test("hash load still marks the document visited before SPA navigation", () => {
+  const visited = new Set<string>();
+  // Reload of /docs/a#map: the hash branch jumps, but bookkeeping still runs.
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/a", "reload", visited),
+    true,
+  );
+  assert.ok(visited.has("/docs/a"));
+  // The next SPA navigation must not restore /docs/b's stored seed.
+  assert.equal(
+    shouldRestoreDocumentSnapshot("/docs/b", "reload", visited),
+    false,
+  );
 });
 
 test("selectActiveTocHeading handles empty, top, mid-scroll, and bottom states", () => {

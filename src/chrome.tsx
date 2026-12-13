@@ -23,12 +23,15 @@ import {
   normalizeTocHeadings,
   resolveBreadcrumbs,
   resolvePager,
+  resolveTocBootSnapshot,
   searchDocs,
   selectActiveTocHeading,
+  shouldRestoreDocumentSnapshot,
   stepActiveIndex,
   type SearchLink,
   type SearchResult,
   type TextRange,
+  type TocBootSnapshot,
   type TocHeading,
 } from "@/lib/docs-ui";
 
@@ -1240,7 +1243,11 @@ const useIsomorphicLayoutEffect =
 
 const SCROLL_LOCK_MS = 800;
 const BACK_TO_TOP_SCROLL_Y = 240;
-const TRANSITION_SETTLE_MS = 350;
+const TOC_SNAPSHOT_PREFIX = "metal-auth-docs:toc:";
+// Upper bound on holding a restored snapshot: scroll restoration may never
+// happen, and a stale seed must not outlive this window.
+const TOC_BOOT_HOLD_MS = 250;
+const visitedTocPathnames = new Set<string>();
 const SCROLL_KEYS = new Set([
   "ArrowDown",
   "ArrowUp",
@@ -1279,6 +1286,22 @@ function readHashId(): string {
   }
 }
 
+function readTocSnapshot(pathname: string): string | null {
+  try {
+    return window.sessionStorage.getItem(`${TOC_SNAPSHOT_PREFIX}${pathname}`);
+  } catch {
+    return null;
+  }
+}
+
+function readNavigationType(): string {
+  const [entry] = performance.getEntriesByType("navigation");
+  if (entry && "type" in entry && typeof entry.type === "string") {
+    return entry.type;
+  }
+  return "navigate";
+}
+
 function OnThisPageInner({
   pathname,
   initialHeadings,
@@ -1301,6 +1324,7 @@ function OnThisPageInner({
   const listRef = useRef<HTMLUListElement | null>(null);
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const clickLockRef = useRef<{ id: string; timer: number } | null>(null);
+  const bootSnapshotRef = useRef<TocBootSnapshot | null>(null);
 
   const clearClickLock = useCallback(() => {
     if (!clickLockRef.current) return;
@@ -1336,8 +1360,30 @@ function OnThisPageInner({
     let lastSignature = tocSignature(initialHeadings);
     let observer: IntersectionObserver | null = null;
     let rafId: number | null = null;
+    let bootHoldTimer: number | null = null;
+
+    const releaseBootHold = () => {
+      bootSnapshotRef.current = null;
+      if (bootHoldTimer === null) return;
+      window.clearTimeout(bootHoldTimer);
+      bootHoldTimer = null;
+    };
 
     const updateActive = () => {
+      const bootSnapshot = bootSnapshotRef.current;
+      if (bootSnapshot) {
+        if (window.scrollY > 0) {
+          releaseBootHold();
+        } else {
+          // Hold the restored snapshot until the browser restores scroll;
+          // recomputing from the top of the page would flash the default state.
+          setProgress(bootSnapshot.progress);
+          setShowBackToTop(bootSnapshot.backToTop);
+          if (!clickLockRef.current) setActiveId(bootSnapshot.id);
+          return;
+        }
+      }
+
       const docEl = document.documentElement;
       const scrollY = window.scrollY;
       const scrollHeight = docEl.scrollHeight;
@@ -1421,9 +1467,31 @@ function OnThisPageInner({
       }
 
       if (isInitial) {
+        // Record the pathname even when the hash branch wins: the next SPA
+        // navigation must see this document as already visited.
+        const restoreDocument = shouldRestoreDocumentSnapshot(
+          pathname,
+          readNavigationType(),
+          visitedTocPathnames,
+        );
         const hashId = readHashId();
         if (hashId && validIds.has(hashId)) {
           engageClickLock(hashId);
+        } else {
+          const snapshot = restoreDocument
+            ? resolveTocBootSnapshot(readTocSnapshot(pathname), validIds)
+            : null;
+          if (snapshot) {
+            bootSnapshotRef.current = snapshot;
+            setActiveId(snapshot.id);
+            setProgress(snapshot.progress);
+            setShowBackToTop(snapshot.backToTop);
+            bootHoldTimer = window.setTimeout(() => {
+              bootHoldTimer = null;
+              releaseBootHold();
+              scheduleUpdate();
+            }, TOC_BOOT_HOLD_MS);
+          }
         }
       }
       updateActive();
@@ -1468,6 +1536,7 @@ function OnThisPageInner({
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (mutationRafId !== null) window.cancelAnimationFrame(mutationRafId);
+      releaseBootHold();
       clearClickLock();
       observer?.disconnect();
       mutationObserver?.disconnect();
@@ -1481,7 +1550,7 @@ function OnThisPageInner({
       window.removeEventListener("touchmove", clearClickLock);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [clearClickLock, engageClickLock, initialHeadings]);
+  }, [clearClickLock, engageClickLock, initialHeadings, pathname]);
 
   useIsomorphicLayoutEffect(() => {
     const syncIndicator = () => {
@@ -1536,41 +1605,13 @@ function OnThisPageInner({
   }, [activeId, headings]);
 
   useEffect(() => {
-    let rafId: number | null = null;
-    let timerId: number | null = null;
-
-    const enableTransitions = () => {
-      setTransitionsEnabled(true);
-      cleanup();
-    };
-
-    const scheduleEnable = () => {
-      if (rafId !== null || timerId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        timerId = window.setTimeout(enableTransitions, TRANSITION_SETTLE_MS);
-      });
-    };
+    // Only genuine input (or an explicit hash jump via engageClickLock) animates
+    // the TOC: post-load scroll restoration must settle instantly, otherwise a
+    // refresh visibly transitions from defaults.
+    const enableTransitions = () => setTransitionsEnabled(true);
 
     const handleKeyDown = (e: globalThis.KeyboardEvent) => {
       if (SCROLL_KEYS.has(e.key)) enableTransitions();
-    };
-
-    const cleanup = () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-        timerId = null;
-      }
-      window.removeEventListener("load", scheduleEnable);
-      window.removeEventListener("pageshow", scheduleEnable);
-      window.removeEventListener("wheel", enableTransitions);
-      window.removeEventListener("touchmove", enableTransitions);
-      window.removeEventListener("pointerdown", enableTransitions);
-      window.removeEventListener("keydown", handleKeyDown);
     };
 
     window.addEventListener("wheel", enableTransitions, { passive: true });
@@ -1578,21 +1619,19 @@ function OnThisPageInner({
     window.addEventListener("pointerdown", enableTransitions, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
 
-    if (document.readyState === "complete") {
-      scheduleEnable();
-    } else {
-      window.addEventListener("load", scheduleEnable, { once: true });
-      window.addEventListener("pageshow", scheduleEnable, { once: true });
-    }
-
-    return cleanup;
+    return () => {
+      window.removeEventListener("wheel", enableTransitions);
+      window.removeEventListener("touchmove", enableTransitions);
+      window.removeEventListener("pointerdown", enableTransitions);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
     if (!activeId) return;
     try {
       window.sessionStorage.setItem(
-        `metal-auth-docs:toc:${pathname}`,
+        `${TOC_SNAPSHOT_PREFIX}${pathname}`,
         JSON.stringify({
           id: activeId,
           progress,

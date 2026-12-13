@@ -6,6 +6,14 @@ import path from "node:path";
 const root = process.cwd();
 const chrome = readFileSync(path.join(root, "src/chrome.tsx"), "utf8");
 const layout = readFileSync(path.join(root, "src/app/layout.tsx"), "utf8");
+const tocIndex = readFileSync(path.join(root, "src/toc-index.ts"), "utf8");
+const gettingStarted = readFileSync(
+  path.join(root, "src/app/docs/getting-started/page.tsx"),
+  "utf8",
+);
+
+const slug = (text) =>
+  text.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const sidebarClass = chrome.match(/<aside className="([^"]*)"/)?.[1] ?? "";
 
@@ -40,6 +48,38 @@ test("shell width caps share root-font units", () => {
     assert.ok(
       m[1].endsWith("rem") || m[1].endsWith("xl"),
       `rem-based cap, got max-w-[${m[1]}]`,
+    );
+  }
+});
+
+test("getting-started TOC matches its page sections", () => {
+  const block = tocIndex.slice(
+    tocIndex.indexOf('"/docs/getting-started"'),
+    tocIndex.indexOf('"/docs/installation"'),
+  );
+  const toc = [...block.matchAll(/^\s*\["([^"]+)"\],?$/gm)].map((m) => slug(m[1]));
+  const page = [...gettingStarted.matchAll(/<Section\s+title="([^"]+)"/g)].map(
+    (m) => slug(m[1]),
+  );
+  assert.deepEqual(toc, page);
+});
+
+test("toc boot bookkeeping runs before the hash branch", () => {
+  const initial = chrome.slice(chrome.indexOf("if (isInitial) {"));
+  const record = initial.indexOf("shouldRestoreDocumentSnapshot(");
+  const hashBranch = initial.indexOf("if (hashId && validIds.has(hashId))");
+  assert.ok(record !== -1, "bookkeeping present");
+  assert.ok(hashBranch !== -1, "hash branch present");
+  assert.ok(record < hashBranch, "pathname recorded before hash early-return");
+});
+
+test("toc transitions enable only from user input", () => {
+  assert.ok(!chrome.includes("TRANSITION_SETTLE_MS"), "no settle timer");
+  assert.ok(!chrome.includes("scheduleEnable"), "no load-triggered enable");
+  for (const eventName of ["wheel", "touchmove", "pointerdown"]) {
+    assert.ok(
+      chrome.includes(`addEventListener("${eventName}", enableTransitions`),
+      `${eventName} enables transitions`,
     );
   }
 });

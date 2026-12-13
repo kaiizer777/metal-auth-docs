@@ -318,6 +318,60 @@ export interface TocHeading {
   level: 2 | 3;
 }
 
+export interface TocBootSnapshot {
+  id: string;
+  progress: number;
+  backToTop: boolean;
+}
+
+// Parses the persisted TOC snapshot field-by-field instead of trusting storage.
+export function parseTocSnapshot(raw: string | null): TocBootSnapshot | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const record = value as Record<string, unknown>;
+    const id = typeof record.id === "string" ? record.id.trim() : "";
+    if (!id) return null;
+    const rawProgress = record.progress;
+    const progress =
+      typeof rawProgress === "number" && Number.isFinite(rawProgress)
+        ? Math.max(0, Math.min(100, rawProgress))
+        : 0;
+    return { id, progress, backToTop: record.backToTop === true };
+  } catch {
+    return null;
+  }
+}
+
+// Keeps a snapshot only when its active heading still exists on the page.
+export function resolveTocBootSnapshot(
+  raw: string | null,
+  validIds: ReadonlySet<string>,
+): TocBootSnapshot | null {
+  const snapshot = parseTocSnapshot(raw);
+  if (!snapshot || !validIds.has(snapshot.id)) return null;
+  return snapshot;
+}
+
+// Reload/back-forward restore the same document state; SPA navigation does not.
+export function shouldRestoreTocSnapshot(navigationType: string): boolean {
+  return navigationType === "reload" || navigationType === "back_forward";
+}
+
+// The document's navigation entry keeps reporting reload/back_forward across
+// later SPA mounts, so the snapshot may only be restored before the first route
+// change. Repeated mounts of the same pathname (StrictMode) still count as one.
+export function shouldRestoreDocumentSnapshot(
+  pathname: string,
+  navigationType: string,
+  visitedPathnames: Set<string>,
+): boolean {
+  visitedPathnames.add(pathname);
+  if (visitedPathnames.size > 1) return false;
+  return shouldRestoreTocSnapshot(navigationType);
+}
+
 export interface RawTocHeading {
   id?: string | null;
   text?: string | null;

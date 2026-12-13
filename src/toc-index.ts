@@ -15,8 +15,10 @@ const RAW_TOC_ROUTES: Record<string, readonly TocEntry[]> = {
   "/docs/getting-started": [
     ["What metal-auth is"],
     ["Map"],
+    ["Environment"],
+    ["Choose a backend"],
+    ["React client"],
     ["Reading order"],
-    ["First integration in thirty seconds"],
     ["Where detail lives"],
   ],
   "/docs/installation": [
