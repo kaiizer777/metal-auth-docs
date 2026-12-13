@@ -302,7 +302,7 @@ export default function GettingStarted() {
               {READING_ORDER.map((item, index) => (
                 <span key={item}>
                   {index > 0 && (
-                    <span className="text-[14px] leading-none">→</span>
+                    <span className="mx-[3.5px] text-[14px] leading-none">→</span>
                   )}
                   {item}
                 </span>
