@@ -798,7 +798,7 @@ function SidebarNav({
   }
 
   return (
-    <div className="flex h-full flex-col bg-[#09090b] text-zinc-100">
+    <div className="flex h-full flex-col bg-[var(--bg-base)] text-zinc-100">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] bg-gradient-to-b from-white/[0.02] to-transparent px-4 lg:pl-9">
         <BrandLogo onClick={onNavigate} />
         {searchSlot}
@@ -919,7 +919,7 @@ function SidebarNav({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none sticky bottom-0 -mx-2.5 h-6 bg-gradient-to-t from-[#09090b] to-transparent"
+          className="pointer-events-none sticky bottom-0 -mx-2.5 h-6 bg-gradient-to-t from-[var(--bg-base)] to-transparent"
         />
       </nav>
     </div>
@@ -928,7 +928,7 @@ function SidebarNav({
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-[100dvh] w-[14.25rem] shrink-0 overflow-hidden border-r border-white/[0.08] bg-[#09090b] lg:ml-[max(-6rem,min(0px,calc(48rem_-_50vw)))] lg:block lg:w-[calc(14.25rem_+_min(6rem,max(0px,50vw_-_48rem)))]">
+    <aside className="sticky top-0 hidden h-[100dvh] w-[14.25rem] shrink-0 overflow-hidden border-r border-white/[0.08] bg-[var(--bg-base)] lg:ml-[max(-6rem,min(0px,calc(48rem_-_50vw)))] lg:block lg:w-[calc(14.25rem_+_min(6rem,max(0px,50vw_-_48rem)))]">
       <SidebarNav />
     </aside>
   );
@@ -1110,7 +1110,7 @@ export function MobileNav() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
           />
-          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/[0.08] bg-[#09090b] shadow-2xl shadow-black max-md:w-[100vw] max-md:max-w-none">
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/[0.08] bg-[var(--bg-base)] shadow-2xl shadow-black max-md:w-[100vw] max-md:max-w-none">
             <SidebarNav
               onNavigate={() => setOpen(false)}
               searchSlot={

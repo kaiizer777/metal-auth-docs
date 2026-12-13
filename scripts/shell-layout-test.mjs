@@ -43,6 +43,21 @@ test("sidebar offset/width pair stays consistent", () => {
   );
 });
 
+test("sidebar surfaces match the page background", () => {
+  assert.ok(
+    sidebarClass.includes("bg-[var(--bg-base)]"),
+    "desktop sidebar uses page background token",
+  );
+  assert.ok(
+    !chrome.includes("bg-[#09090b]"),
+    "no sidebar surface hardcodes its background",
+  );
+  assert.ok(
+    !chrome.includes("from-[#09090b]"),
+    "sidebar fade uses page background token",
+  );
+});
+
 test("shell width caps share root-font units", () => {
   for (const m of layout.matchAll(/max-w-\[([^\]]+)\]/g)) {
     assert.ok(
