@@ -166,6 +166,18 @@ export function useAuth(): AuthContextValue {
   return context;
 }`;
 
+const READING_ORDER = [
+  "installation",
+  "getting-started",
+  "quickstart",
+  "configuration",
+  "core-auth",
+  "sessions",
+  "security",
+  "middleware",
+  "auth-flows",
+];
+
 export default function GettingStarted() {
   return (
     <div>
@@ -286,7 +298,15 @@ export default function GettingStarted() {
           <pre className="whitespace-pre-wrap break-words px-2 py-3.5 font-mono text-[12px] leading-[1.55] text-zinc-200">
             <code className="block">
               <span className="text-zinc-500"># Suggested path through these docs</span>
-              {"\ninstallation→getting-started→quickstart→configuration→core-auth→sessions→security→middleware→auth-flows"}
+              {"\n"}
+              {READING_ORDER.map((item, index) => (
+                <span key={item}>
+                  {index > 0 && (
+                    <span className="text-[14px] leading-none">→</span>
+                  )}
+                  {item}
+                </span>
+              ))}
             </code>
           </pre>
         </div>
