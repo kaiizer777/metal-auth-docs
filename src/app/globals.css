@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-base: #0d0d0f;
+  --bg-t1: #131316;
+  --bg-t2: #1a1a1e;
+  --bg-code: #111214;
+  --text-primary: #e8e6e0;
+  --text-secondary: #9b9890;
+  --text-muted: #5a5856;
+  --accent: #e07b39;
+  --accent-dim: rgba(224, 123, 57, 0.15);
+  --accent-line: rgba(224, 123, 57, 0.4);
+  --border-top: rgba(255, 255, 255, 0.08);
+  --border-bottom: rgba(0, 0, 0, 0.5);
+  --border-side: rgba(255, 255, 255, 0.05);
+  --shadow-t1: 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-t2: 0 4px 16px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --syn-keyword: #569cd6;
+  --syn-lifetime: #4ec9b0;
+  --syn-string: #ce9178;
+  --syn-comment: #6a9955;
+  --syn-type: #4ec9b0;
+  --syn-fn: #dcdcaa;
+  --syn-punct: #808080;
+  --syn-number: #b5cea8;
+  --syn-macro: #c586c0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 90%;
+  }
+}
+
+html[data-hydrating="true"] *,
+html[data-hydrating="true"] *::before,
+html[data-hydrating="true"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+pre {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2e transparent;
+}
+
+aside,
+#mobile-docs-drawer nav {
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent;
+}
+
+aside::-webkit-scrollbar,
+#mobile-docs-drawer nav::-webkit-scrollbar {
+  width: 8px;
+}
+
+aside::-webkit-scrollbar-track,
+#mobile-docs-drawer nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+aside::-webkit-scrollbar-thumb,
+#mobile-docs-drawer nav::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+  border-radius: 8px;
+}
+
+/* Touch-driven: native momentum swipe inside the mobile drawer. */
+#mobile-docs-drawer nav {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Phone-only (<768px) containment net. md/lg rules below and above
+   are untouched, so tablet and desktop render exactly as before. */
+@media (max-width: 767px) {
+  main {
+    min-width: 0;
+    overflow-x: clip;
+  }
+  main pre,
+  main .overflow-x-auto {
+    max-width: 100%;
+  }
+}
+
+::selection {
+  background-color: var(--accent-dim);
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+:not(pre) > code {
+  border: 1px solid rgba(39, 39, 42, 0.9);
+  border-radius: 5px;
+  background: rgba(24, 24, 27, 0.85);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.84em;
+  color: var(--accent);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/* Coherent premium system: type scale anchors, tabular figures, code theme.
+   Base layer so Tailwind utilities on individual elements always win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  :root {
+    --docs-type-base: 0.9375rem;
+    --docs-type-small: 0.8125rem;
+    --docs-leading: 1.65;
+  }
+
+  main :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  main p,
+  main li {
+    line-height: var(--docs-leading);
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  pre {
+    tab-size: 2;
+  }
+
+  pre code {
+    font-variant-ligatures: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sidebar-accordion-panel,
+  .sidebar-chevron {
+    transition: none !important;
+  }
+}
+
+.sidebar-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.sidebar-accordion-inner {
+  overflow: hidden;
+}
+
+/* Premium snippet theme. Scoped to .docs-snippet so inline `code` and
+   tables outside snippet blocks render exactly as before. */
+.docs-snippet pre {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2e transparent;
+}
+
+.docs-snippet pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+.docs-snippet pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docs-snippet pre::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+  border-radius: 8px;
+}
+
+/* Long lines scroll horizontally; overrides the global anywhere-wrap. */
+.docs-snippet code {
+  overflow-wrap: normal;
+  white-space: pre;
+  font-variant-ligatures: none;
+}
+
+/* Dependency-free IDE-grade token palette scoped to .docs-snippet. */
+.docs-snippet .tok-kw { color: var(--syn-keyword); }
+.docs-snippet .tok-type { color: var(--syn-type); }
+.docs-snippet .tok-fn { color: var(--syn-fn); }
+.docs-snippet .tok-str { color: var(--syn-string); }
+.docs-snippet .tok-num { color: var(--syn-number); }
+.docs-snippet .tok-const { color: var(--syn-macro); }
+.docs-snippet .tok-prop { color: var(--syn-type); }
+.docs-snippet .tok-op { color: var(--syn-punct); }
+.docs-snippet .tok-com { color: var(--syn-comment); font-style: italic; }
+
+.docs-code-line {
+  display: block;
+  min-height: 1.55em;
+  padding-inline: 1rem;
+  border-left: 2px solid transparent;
+}
+
+.docs-code-line-highlighted {
+  background-color: rgba(224, 123, 57, 0.08);
+  border-left-color: var(--accent);
+}
+
+.docs-toc {
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent;
+}
+
+.docs-toc ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.docs-toc ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docs-toc ::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-snippet *,
+  .docs-snippet *::before,
+  .docs-snippet *::after,
+  .docs-toc *,
+  .docs-drawer-chevron {
+    transition: none !important;
+    animation: none !important;
+  }
+}
