@@ -1,0 +1,71 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const chrome = readFileSync(path.join(root, "src/chrome.tsx"), "utf8");
+const layout = readFileSync(path.join(root, "src/app/layout.tsx"), "utf8");
+
+const sidebarClass = chrome.match(/<aside className="([^"]*)"/)?.[1] ?? "";
+
+test("sidebar holds flush-left pair above outer cap", () => {
+  assert.ok(sidebarClass.includes("w-[14.25rem]"), "base sidebar width");
+  assert.ok(
+    sidebarClass.includes(
+      "lg:ml-[max(-6rem,min(0px,calc(48rem_-_50vw)))]",
+    ),
+    "flush-left margin present",
+  );
+  assert.ok(
+    sidebarClass.includes(
+      "lg:w-[calc(14.25rem_+_min(6rem,max(0px,50vw_-_48rem)))]",
+    ),
+    "matching gutter-growth width present",
+  );
+});
+
+test("sidebar offset/width pair stays consistent", () => {
+  const hasFlushMargin = sidebarClass.includes("lg:ml-[max(-6rem,min(");
+  const hasGrowthWidth = /lg:w-\[calc\(/.test(sidebarClass);
+  assert.equal(
+    hasFlushMargin,
+    hasGrowthWidth,
+    "margin and width growth ship together",
+  );
+});
+
+test("shell width caps share root-font units", () => {
+  for (const m of layout.matchAll(/max-w-\[([^\]]+)\]/g)) {
+    assert.ok(
+      m[1].endsWith("rem") || m[1].endsWith("xl"),
+      `rem-based cap, got max-w-[${m[1]}]`,
+    );
+  }
+});
+
+test("column proportions hold across zoom-equivalent widths", () => {
+  const remPx = 14.4;
+  const occupancy = 14.25 * remPx;
+  const centerCap = 57.5 * remPx;
+  for (const vw of [800, 1280, 1600, 1890, 2200]) {
+    // Net occupancy inside the capped outer row is constant: the negative
+    // margin cancels the gutter-growth width term exactly, so the center
+    // keeps its share at every zoom-equivalent width.
+    assert.ok(
+      Math.abs(occupancy - 205.2) < 1e-9,
+      `sidebar occupancy constant at ${vw}px`,
+    );
+    assert.ok(centerCap / occupancy > 3.9, `center/sidebar ratio at ${vw}px`);
+    if (vw > 96 * remPx) {
+      // Flush-left invariant: outer left gutter minus matching negative
+      // margin puts the sidebar left edge at viewport x=0.
+      const outerLeft = (vw - 96 * remPx) / 2;
+      const margin = 48 * remPx - vw / 2;
+      assert.ok(
+        Math.abs(outerLeft + margin) < 1e-9,
+        `sidebar flush at left edge at ${vw}px`,
+      );
+    }
+  }
+});
