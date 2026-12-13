@@ -47,16 +47,16 @@ export const NAV_SECTIONS: NavSection[] = [
     defaultOpen: true,
     links: [
       {
-        href: "/docs/getting-started",
-        label: "Getting started",
-        blurb: "Boot metal-auth and serve your first request.",
-        icon: "play",
-      },
-      {
         href: "/docs/installation",
         label: "Installation",
         blurb: "Add metal-auth to Cargo.toml and choose database features.",
         icon: "terminal",
+      },
+      {
+        href: "/docs/getting-started",
+        label: "Getting started",
+        blurb: "Boot metal-auth and serve your first request.",
+        icon: "play",
       },
       {
         href: "/docs/quickstart",

@@ -11,6 +11,7 @@ const gettingStarted = readFileSync(
   path.join(root, "src/app/docs/getting-started/page.tsx"),
   "utf8",
 );
+const nav = readFileSync(path.join(root, "src/nav.ts"), "utf8");
 
 const slug = (text) =>
   text.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -77,6 +78,15 @@ test("getting-started TOC matches its page sections", () => {
     (m) => slug(m[1]),
   );
   assert.deepEqual(toc, page);
+});
+
+test("sidebar lists Installation before Getting started", () => {
+  const start = nav.indexOf('title: "Get Started"');
+  const end = nav.indexOf('title: "Authentication"');
+  const labels = [...nav.slice(start, end).matchAll(/label: "([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(labels.slice(0, 2), ["Installation", "Getting started"]);
 });
 
 test("toc boot bookkeeping runs before the hash branch", () => {
