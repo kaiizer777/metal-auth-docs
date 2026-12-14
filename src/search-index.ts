@@ -38,7 +38,7 @@ const PAGE_ENRICHMENTS: Record<string, PageEnrichment> = {
     sections: [
       {
         title: "Cargo dependency",
-        blurb: "Add metal-auth git dependency, axum 0.8, and tokio to Cargo.toml.",
+        blurb: "Add the metal-auth 0.1.0 crate, axum 0.8, and tokio to Cargo.toml.",
       },
       {
         title: "Feature flags",
