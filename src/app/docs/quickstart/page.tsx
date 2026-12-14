@@ -7,7 +7,7 @@ edition = "2024"
 
 [dependencies]
 # The default features include postgres.
-metal-auth = { git = "https://github.com/kaiizer777/metal-auth" }
+metal-auth = "0.1.0"
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }`;
 
@@ -145,7 +145,7 @@ export default function Quickstart() {
       <Section title="Add the dependency">
         <p>
           The default <code>postgres</code> feature is all you need for a first
-          run. Add <code>metal-auth</code> from the repository alongside{" "}
+          run. Add <code>metal-auth</code> from crates.io alongside{" "}
           <code>axum</code> and <code>tokio</code>:
         </p>
         <Code code={CARGO_TOML} lang="toml" />
