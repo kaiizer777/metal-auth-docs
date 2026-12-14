@@ -3,4 +3,11 @@ node_modules/
 *.log
 *.tsbuildinfo
 .env*
+.dev.vars
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
+next-env.d.ts
 
