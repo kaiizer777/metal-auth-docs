@@ -621,6 +621,79 @@ function tokenizeToml(code: string): SnippetToken[] {
   return tokens;
 }
 
+const HTTP_REQUEST_LINE =
+  /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT)(\s+)(\S+)(?:(\s+)(HTTP\/\d(?:\.\d+)?))?$/;
+const HTTP_STATUS_LINE =
+  /^(?:(HTTP\/\d(?:\.\d+)?)(\s+))?(\d{3})(?:(\s+)(.*))?$/;
+const HTTP_HEADER_LINE = /^([A-Za-z0-9-]+)(:)(\s*)(.*)$/;
+
+function tokenizeHttp(code: string): SnippetToken[] {
+  const tokens: SnippetToken[] = [];
+  let lineStart = 0;
+  let inBody = false;
+
+  while (lineStart < code.length) {
+    const nl = code.indexOf("\n", lineStart);
+    const lineEnd = nl === -1 ? code.length : nl;
+    const hasCr = lineEnd > lineStart && code[lineEnd - 1] === "\r";
+    const contentEnd = hasCr ? lineEnd - 1 : lineEnd;
+    const content = code.slice(lineStart, contentEnd);
+    const eol = nl === -1 ? "" : hasCr ? "\r\n" : "\n";
+
+    if (content.trim() === "") {
+      pushToken(tokens, "plain", content);
+      inBody = false;
+    } else if (!inBody && /^\s*#/.test(content)) {
+      pushToken(tokens, "com", content);
+    } else {
+      const reqMatch = HTTP_REQUEST_LINE.exec(content);
+      const statusMatch = reqMatch ? null : HTTP_STATUS_LINE.exec(content);
+
+      if (reqMatch) {
+        pushToken(tokens, "kw", reqMatch[1]);
+        pushToken(tokens, "plain", reqMatch[2]);
+        pushToken(tokens, "str", reqMatch[3]);
+        if (reqMatch[4] !== undefined && reqMatch[5] !== undefined) {
+          pushToken(tokens, "plain", reqMatch[4]);
+          pushToken(tokens, "type", reqMatch[5]);
+        }
+        inBody = false;
+      } else if (statusMatch && (!inBody || statusMatch[1] !== undefined)) {
+        if (statusMatch[1] !== undefined && statusMatch[2] !== undefined) {
+          pushToken(tokens, "type", statusMatch[1]);
+          pushToken(tokens, "plain", statusMatch[2]);
+        }
+        pushToken(tokens, "num", statusMatch[3]);
+        if (statusMatch[4] !== undefined && statusMatch[5] !== undefined) {
+          pushToken(tokens, "plain", statusMatch[4]);
+          pushToken(tokens, "const", statusMatch[5]);
+        }
+        inBody = false;
+      } else if (inBody || /^\s*[{[]/.test(content)) {
+        inBody = true;
+        for (const tok of tokenizeJson(content)) {
+          pushToken(tokens, tok.kind, tok.value);
+        }
+      } else {
+        const headerMatch = HTTP_HEADER_LINE.exec(content);
+        if (headerMatch) {
+          pushToken(tokens, "prop", headerMatch[1]);
+          pushToken(tokens, "op", headerMatch[2]);
+          pushToken(tokens, "plain", headerMatch[3]);
+          pushToken(tokens, "str", headerMatch[4]);
+        } else {
+          pushToken(tokens, "plain", content);
+        }
+      }
+    }
+
+    if (eol !== "") pushToken(tokens, "plain", eol);
+    lineStart = nl === -1 ? code.length : nl + 1;
+  }
+
+  return tokens;
+}
+
 // Dependency-free syntax tokenizer for Code blocks; preserves exact input text.
 export function tokenizeSnippet(code: string, lang: string): SnippetToken[] {
   if (code === "") return [];
@@ -642,6 +715,7 @@ export function tokenizeSnippet(code: string, lang: string): SnippetToken[] {
   if (norm === "json") return tokenizeJson(code);
   if (norm === "rust" || norm === "rs") return tokenizeRust(code);
   if (norm === "toml") return tokenizeToml(code);
+  if (norm === "http") return tokenizeHttp(code);
   return [{ kind: "plain", value: code }];
 }
 
