@@ -24,7 +24,7 @@ export function activeSnippetTabs<T extends SnippetTabInput>(
 export function resolveSnippetLang(
   tabLang: string | undefined,
   blockLang: string | undefined,
-  fallback = "go",
+  fallback = "rust",
 ): string {
   if (tabLang !== undefined && tabLang.trim() !== "") return tabLang;
   if (blockLang !== undefined && blockLang.trim() !== "") return blockLang;
@@ -509,6 +509,191 @@ function tokenizeJson(code: string): SnippetToken[] {
   return tokens;
 }
 
+function tokenizeToml(code: string): SnippetToken[] {
+  const tokens: SnippetToken[] = [];
+  let i = 0;
+  let atLineStart = true;
+
+  while (i < code.length) {
+    const ch = code[i];
+
+    if (ch === "\n" || ch === "\r") {
+      pushToken(tokens, "plain", ch);
+      atLineStart = true;
+      i++;
+      continue;
+    }
+
+    if (ch === " " || ch === "\t") {
+      let j = i + 1;
+      while (j < code.length && (code[j] === " " || code[j] === "\t")) j++;
+      pushToken(tokens, "plain", code.slice(i, j));
+      i = j;
+      continue;
+    }
+
+    if (ch === "#") {
+      const nl = code.indexOf("\n", i + 1);
+      const end = nl === -1 ? code.length : nl;
+      pushToken(tokens, "com", code.slice(i, end));
+      atLineStart = false;
+      i = end;
+      continue;
+    }
+
+    if (atLineStart && ch === "[") {
+      const isArrayTable = code[i + 1] === "[";
+      const openLen = isArrayTable ? 2 : 1;
+      const closeMarker = isArrayTable ? "]]" : "]";
+      const nl = code.indexOf("\n", i + openLen);
+      const lineEnd = nl === -1 ? code.length : nl;
+      const closeIdx = code.indexOf(closeMarker, i + openLen);
+
+      if (closeIdx !== -1 && closeIdx < lineEnd) {
+        const inner = code.slice(i + openLen, closeIdx);
+        pushToken(tokens, "op", code.slice(i, i + openLen));
+        pushToken(tokens, "type", inner);
+        pushToken(tokens, "op", closeMarker);
+        atLineStart = false;
+        i = closeIdx + openLen;
+        continue;
+      }
+
+      pushToken(tokens, "op", ch);
+      atLineStart = false;
+      i++;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      const end = scanQuoted(code, i, ch, false);
+      const isKey = nextNonSpaceChar(code, end) === "=";
+      pushToken(tokens, isKey ? "prop" : "str", code.slice(i, end));
+      atLineStart = false;
+      i = end;
+      continue;
+    }
+
+    if (/[a-zA-Z_]/.test(ch)) {
+      let j = i + 1;
+      while (j < code.length && /[a-zA-Z0-9_-]/.test(code[j])) j++;
+      const word = code.slice(i, j);
+      const nextCh = nextNonSpaceChar(code, j);
+
+      if (nextCh === "=" || nextCh === ".") {
+        pushToken(tokens, "prop", word);
+      } else if (word === "true" || word === "false") {
+        pushToken(tokens, "const", word);
+      } else {
+        pushToken(tokens, "plain", word);
+      }
+      atLineStart = false;
+      i = j;
+      continue;
+    }
+
+    if (ch === "-" || ch === "+" || /[0-9]/.test(ch)) {
+      const numMatch = code
+        .slice(i)
+        .match(
+          /^[+-]?(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)/,
+        );
+      if (numMatch) {
+        pushToken(tokens, "num", numMatch[0]);
+        atLineStart = false;
+        i += numMatch[0].length;
+        continue;
+      }
+    }
+
+    if (/[=,.[\]{}]/.test(ch)) {
+      pushToken(tokens, "op", ch);
+      atLineStart = false;
+      i++;
+      continue;
+    }
+
+    pushToken(tokens, "plain", ch);
+    atLineStart = false;
+    i++;
+  }
+
+  return tokens;
+}
+
+const HTTP_REQUEST_LINE =
+  /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT)(\s+)(\S+)(?:(\s+)(HTTP\/\d(?:\.\d+)?))?$/;
+const HTTP_STATUS_LINE =
+  /^(?:(HTTP\/\d(?:\.\d+)?)(\s+))?(\d{3})(?:(\s+)(.*))?$/;
+const HTTP_HEADER_LINE = /^([A-Za-z0-9-]+)(:)(\s*)(.*)$/;
+
+function tokenizeHttp(code: string): SnippetToken[] {
+  const tokens: SnippetToken[] = [];
+  let lineStart = 0;
+  let inBody = false;
+
+  while (lineStart < code.length) {
+    const nl = code.indexOf("\n", lineStart);
+    const lineEnd = nl === -1 ? code.length : nl;
+    const hasCr = lineEnd > lineStart && code[lineEnd - 1] === "\r";
+    const contentEnd = hasCr ? lineEnd - 1 : lineEnd;
+    const content = code.slice(lineStart, contentEnd);
+    const eol = nl === -1 ? "" : hasCr ? "\r\n" : "\n";
+
+    if (content.trim() === "") {
+      pushToken(tokens, "plain", content);
+      inBody = false;
+    } else if (!inBody && /^\s*#/.test(content)) {
+      pushToken(tokens, "com", content);
+    } else {
+      const reqMatch = HTTP_REQUEST_LINE.exec(content);
+      const statusMatch = reqMatch ? null : HTTP_STATUS_LINE.exec(content);
+
+      if (reqMatch) {
+        pushToken(tokens, "kw", reqMatch[1]);
+        pushToken(tokens, "plain", reqMatch[2]);
+        pushToken(tokens, "str", reqMatch[3]);
+        if (reqMatch[4] !== undefined && reqMatch[5] !== undefined) {
+          pushToken(tokens, "plain", reqMatch[4]);
+          pushToken(tokens, "type", reqMatch[5]);
+        }
+        inBody = false;
+      } else if (statusMatch && (!inBody || statusMatch[1] !== undefined)) {
+        if (statusMatch[1] !== undefined && statusMatch[2] !== undefined) {
+          pushToken(tokens, "type", statusMatch[1]);
+          pushToken(tokens, "plain", statusMatch[2]);
+        }
+        pushToken(tokens, "num", statusMatch[3]);
+        if (statusMatch[4] !== undefined && statusMatch[5] !== undefined) {
+          pushToken(tokens, "plain", statusMatch[4]);
+          pushToken(tokens, "const", statusMatch[5]);
+        }
+        inBody = false;
+      } else if (inBody || /^\s*[{[]/.test(content)) {
+        inBody = true;
+        for (const tok of tokenizeJson(content)) {
+          pushToken(tokens, tok.kind, tok.value);
+        }
+      } else {
+        const headerMatch = HTTP_HEADER_LINE.exec(content);
+        if (headerMatch) {
+          pushToken(tokens, "prop", headerMatch[1]);
+          pushToken(tokens, "op", headerMatch[2]);
+          pushToken(tokens, "plain", headerMatch[3]);
+          pushToken(tokens, "str", headerMatch[4]);
+        } else {
+          pushToken(tokens, "plain", content);
+        }
+      }
+    }
+
+    if (eol !== "") pushToken(tokens, "plain", eol);
+    lineStart = nl === -1 ? code.length : nl + 1;
+  }
+
+  return tokens;
+}
+
 // Dependency-free syntax tokenizer for Code blocks; preserves exact input text.
 export function tokenizeSnippet(code: string, lang: string): SnippetToken[] {
   if (code === "") return [];
@@ -529,6 +714,8 @@ export function tokenizeSnippet(code: string, lang: string): SnippetToken[] {
   }
   if (norm === "json") return tokenizeJson(code);
   if (norm === "rust" || norm === "rs") return tokenizeRust(code);
+  if (norm === "toml") return tokenizeToml(code);
+  if (norm === "http") return tokenizeHttp(code);
   return [{ kind: "plain", value: code }];
 }
 

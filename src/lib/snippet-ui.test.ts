@@ -20,9 +20,9 @@ test("block lang used when tab has none", () => {
   assert.equal(resolveSnippetLang(undefined, "sh"), "sh");
 });
 
-test("blank lang falls back to go", () => {
-  assert.equal(resolveSnippetLang("  ", ""), "go");
-  assert.equal(resolveSnippetLang(undefined, undefined), "go");
+test("blank lang falls back to rust", () => {
+  assert.equal(resolveSnippetLang("  ", ""), "rust");
+  assert.equal(resolveSnippetLang(undefined, undefined), "rust");
 });
 
 test("custom fallback honored", () => {
@@ -237,4 +237,88 @@ test("snippetSyncStorageKey and resolveSyncedTabIndex handle valid, missing, and
   assert.equal(resolveSyncedTabIndex(tabs, null, 99), 1);
   assert.equal(resolveSyncedTabIndex(tabs, undefined, -5), 0);
   assert.equal(resolveSyncedTabIndex([], "Go", 2), 0);
+});
+
+test("tokenizeSnippet toml preserves text and highlights tables, keys, inline tables, and comments", () => {
+  assert.deepEqual(tokenizeSnippet("", "toml"), []);
+
+  const src = [
+    "# backend config",
+    "[package]",
+    'name = "my-app"',
+    'rust-version = "1.94"',
+    "[[bin]]",
+    'a.b = 42',
+    '"quoted-key" = true',
+    "[dependencies]",
+    'metal-auth = { version = "0.1.0", default-features = false, features = ["mysql"] }',
+  ].join("\n");
+
+  const tokens = tokenizeSnippet(src, " TOML ");
+  assert.equal(tokens.map((t) => t.value).join(""), src);
+  assert.ok(tokens.some((t) => t.kind === "com" && t.value === "# backend config"));
+  assert.ok(tokens.some((t) => t.kind === "type" && t.value === "package"));
+  assert.ok(tokens.some((t) => t.kind === "type" && t.value === "bin"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === "rust-version"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === "metal-auth"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === "default-features"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === "a"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === '"quoted-key"'));
+  assert.ok(tokens.some((t) => t.kind === "str" && t.value === '"0.1.0"'));
+  assert.ok(tokens.some((t) => t.kind === "str" && t.value === '"mysql"'));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "false"));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "true"));
+  assert.ok(tokens.some((t) => t.kind === "num" && t.value === "42"));
+  assert.ok(tokens.some((t) => t.kind === "op" && t.value.includes("=")));
+});
+
+test("tokenizeSnippet toml terminates on unclosed quote and bracket", () => {
+  for (const src of ['[unclosed\nname = "oops', 'key = "eof', "["]) {
+    const tokens = tokenizeSnippet(src, "toml");
+    assert.equal(tokens.map((t) => t.value).join(""), src);
+  }
+});
+
+test("tokenizeSnippet http handles request/response blocks, comments, json bodies, and crlf", () => {
+  assert.deepEqual(tokenizeSnippet("", "http"), []);
+
+  const src = [
+    "POST /auth/logout",
+    "Cookie: sid=<session-id>",
+    "# optional bearer auth",
+    "",
+    "204 No Content",
+    "",
+    "HTTP/1.1 401 Unauthorized",
+    "Content-Type: application/json",
+    "",
+    "{",
+    '  "email": "user@example.com",',
+    '  "ok": false,',
+    '  "code": 401',
+    "}",
+    "",
+    "200 OK",
+    "",
+    "unrecognized plain line",
+    "",
+  ].join("\r\n");
+
+  const tokens = tokenizeSnippet(src, " HTTP ");
+  assert.equal(tokens.map((t) => t.value).join(""), src);
+  assert.ok(tokens.some((t) => t.kind === "kw" && t.value === "POST"));
+  assert.ok(tokens.some((t) => t.kind === "str" && t.value === "/auth/logout"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === "Cookie"));
+  assert.ok(tokens.some((t) => t.kind === "com" && t.value === "# optional bearer auth"));
+  assert.ok(tokens.some((t) => t.kind === "num" && t.value === "204"));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "No Content"));
+  assert.ok(tokens.some((t) => t.kind === "type" && t.value === "HTTP/1.1"));
+  assert.ok(tokens.some((t) => t.kind === "num" && t.value === "401"));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "Unauthorized"));
+  assert.ok(tokens.some((t) => t.kind === "prop" && t.value === '"email"'));
+  assert.ok(tokens.some((t) => t.kind === "str" && t.value === '"user@example.com"'));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "false"));
+  assert.ok(tokens.some((t) => t.kind === "num" && t.value === "200"));
+  assert.ok(tokens.some((t) => t.kind === "const" && t.value === "OK"));
+  assert.ok(tokens.some((t) => t.kind === "plain" && t.value.includes("unrecognized plain line")));
 });
