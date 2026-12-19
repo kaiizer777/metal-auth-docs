@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
@@ -22,6 +23,13 @@
   --border-side: rgba(255, 255, 255, 0.05);
   --shadow-t1: 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
   --shadow-t2: 0 4px 16px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --header-bg: rgba(13, 13, 15, 0.85);
+  --header-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.45);
+  --scrollbar-thumb: #2a2a2e;
+  --inline-code-bg: rgba(24, 24, 27, 0.85);
+  --inline-code-border: rgba(39, 39, 42, 0.9);
+  --inline-code-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --code-line-hl-bg: rgba(224, 123, 57, 0.08);
   --syn-keyword: #569cd6;
   --syn-lifetime: #4ec9b0;
   --syn-string: #ce9178;
@@ -31,6 +39,41 @@
   --syn-punct: #808080;
   --syn-number: #b5cea8;
   --syn-macro: #c586c0;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #fafafa;
+  --bg-t1: #f4f4f5;
+  --bg-t2: #e9e9ec;
+  --bg-code: #f5f5f7;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #6e6e77;
+  --accent: #c2591a;
+  --accent-dim: rgba(194, 89, 26, 0.12);
+  --accent-line: rgba(194, 89, 26, 0.45);
+  --border-top: rgba(0, 0, 0, 0.08);
+  --border-bottom: rgba(0, 0, 0, 0.16);
+  --border-side: rgba(0, 0, 0, 0.06);
+  --shadow-t1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --shadow-t2: 0 4px 16px rgba(0, 0, 0, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --header-bg: rgba(250, 250, 250, 0.85);
+  --header-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --scrollbar-thumb: #c4c4cc;
+  --inline-code-bg: rgba(244, 244, 245, 0.95);
+  --inline-code-border: rgba(0, 0, 0, 0.12);
+  --inline-code-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  --code-line-hl-bg: rgba(194, 89, 26, 0.08);
+  --syn-keyword: #0550ae;
+  --syn-lifetime: #0e7a6d;
+  --syn-string: #a31515;
+  --syn-comment: #3d7a3d;
+  --syn-type: #0e7a6d;
+  --syn-fn: #795e26;
+  --syn-punct: #5c5c66;
+  --syn-number: #098658;
+  --syn-macro: #8250df;
 }
 
 html {
@@ -59,13 +102,13 @@ body {
 
 pre {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a2e transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 aside,
 #mobile-docs-drawer nav {
   scrollbar-width: thin;
-  scrollbar-color: #27272a transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 aside::-webkit-scrollbar,
@@ -80,7 +123,7 @@ aside::-webkit-scrollbar-track,
 
 aside::-webkit-scrollbar-thumb,
 #mobile-docs-drawer nav::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
+  background: var(--scrollbar-thumb);
   border-radius: 8px;
 }
 
@@ -111,10 +154,10 @@ code {
 }
 
 :not(pre) > code {
-  border: 1px solid rgba(39, 39, 42, 0.9);
+  border: 1px solid var(--inline-code-border);
   border-radius: 5px;
-  background: rgba(24, 24, 27, 0.85);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: var(--inline-code-bg);
+  box-shadow: var(--inline-code-shadow);
   padding: 0.125rem 0.375rem;
   font-size: 0.84em;
   color: var(--accent);
@@ -189,7 +232,7 @@ table {
    tables outside snippet blocks render exactly as before. */
 .docs-snippet pre {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a2e transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .docs-snippet pre::-webkit-scrollbar {
@@ -201,7 +244,7 @@ table {
 }
 
 .docs-snippet pre::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
+  background: var(--scrollbar-thumb);
   border-radius: 8px;
 }
 
@@ -231,13 +274,13 @@ table {
 }
 
 .docs-code-line-highlighted {
-  background-color: rgba(224, 123, 57, 0.08);
+  background-color: var(--code-line-hl-bg);
   border-left-color: var(--accent);
 }
 
 .docs-toc {
   scrollbar-width: thin;
-  scrollbar-color: #27272a transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .docs-toc ::-webkit-scrollbar {
@@ -249,7 +292,7 @@ table {
 }
 
 .docs-toc ::-webkit-scrollbar-thumb {
-  background: #2a2a2e;
+  background: var(--scrollbar-thumb);
   border-radius: 6px;
 }
 
