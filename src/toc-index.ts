@@ -38,8 +38,12 @@ const RAW_TOC_ROUTES: Record<string, readonly TocEntry[]> = {
     ["Defaults"],
   ],
   "/docs/changelog": [
-    ["Unreleased — Changed"],
-    ["Unreleased — Fixed"],
+    ["v0.2.0"],
+    ["v0.2.0 breaking changes"],
+    ["v0.2.0 fixed"],
+    ["Upgrading from v0.1.0"],
+    ["v0.1.0"],
+    ["Pre-release changes (Unreleased)"],
   ],
   "/docs/auth-flows": [
     ["Route mounting"],
