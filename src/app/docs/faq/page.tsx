@@ -84,10 +84,18 @@ export default function FaqPage() {
           services, so there is no separate pool to keep in sync.
         </p>
         <p>
-          <strong>Did routes or environment variables change?</strong> No. No
-          HTTP route, <code>Config</code> field, environment variable, JSON
-          shape, or migration changed; only Rust constructors and the store
-          trait surface did.
+          <strong>Did routes or environment variables change?</strong> For
+          recent breaking changes and upgrade steps (including{" "}
+          <code>v0.2.0</code>&apos;s <code>MIN_CONNECTIONS</code>, fallible{" "}
+          <code>RateLimiter</code> constructors, and crate-private helpers), see
+          the{" "}
+          <Link
+            href="/docs/changelog"
+            className="text-[var(--text-primary)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+          >
+            changelog
+          </Link>
+          .
         </p>
         <p>
           <strong>Why do mutating requests require a CSRF cookie?</strong>{" "}

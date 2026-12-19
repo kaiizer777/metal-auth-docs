@@ -69,11 +69,55 @@ const PAGE_ENRICHMENTS: Record<string, PageEnrichment> = {
     ],
   },
   "/docs/changelog": {
-    keywords: ["CHANGELOG", "Unreleased", "Auth::from_env", "Config"],
+    keywords: [
+      "CHANGELOG",
+      "v0.2.0",
+      "0.2.0",
+      "v0.1.0",
+      "0.1.0",
+      "breaking",
+      "migration",
+      "upgrade",
+      "jsonwebtoken",
+      "aws_lc_rs",
+      "tower-http",
+      "MIN_CONNECTIONS",
+      "RateLimiter",
+      "with_config",
+      "with_config_and_capacity",
+      "ConfigError",
+      "AppConfig::new",
+      "AuthServiceImpl::new",
+      "deadlock",
+      "NFC",
+      "Unreleased",
+    ],
     sections: [
       {
-        title: "Unreleased — Changed",
-        blurb: "Auth::from_env() constructor and Config struct naming.",
+        title: "v0.2.0",
+        blurb: "Latest release (2026-12-19) with GitHub Release and crates.io links.",
+      },
+      {
+        title: "v0.2.0 breaking changes",
+        blurb:
+          "jsonwebtoken 10, tower-http 0.6, MIN_CONNECTIONS, fallible RateLimiter constructors, crate-private constructors, and MySQL deadlock retry.",
+      },
+      {
+        title: "v0.2.0 fixed",
+        blurb:
+          "CSRF classification, fresh-proof hardening, outbox lease fencing, reset-token reaping, NFC email normalization, and MySQL UTC pinning.",
+      },
+      {
+        title: "Upgrading from v0.1.0",
+        blurb: "Step-by-step checklist for migrating from metal-auth 0.1.0 to 0.2.0.",
+      },
+      {
+        title: "v0.1.0",
+        blurb: "Baseline release tag reference and pre-release CHANGELOG note.",
+      },
+      {
+        title: "Pre-release changes (Unreleased)",
+        blurb: "Earlier pre-release changed and fixed entries preserved under Unreleased.",
       },
     ],
   },

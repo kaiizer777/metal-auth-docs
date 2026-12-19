@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Code, KeyTable, PageHeader, Section } from "@/components";
 
 const CARGO_TOML_DEFAULT = `[package]
@@ -80,6 +81,14 @@ export default function Installation() {
           <code>Cargo.toml</code>. Pair it with{" "}
           <code>axum = &quot;0.8&quot;</code> and <code>tokio</code> with{" "}
           <code>macros</code> and <code>rt-multi-thread</code> enabled.
+          Upgrading from <code>0.1.0</code>? See the{" "}
+          <Link
+            href="/docs/changelog#upgrading-from-v0-1-0"
+            className="text-[var(--text-primary)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+          >
+            v0.2.0 upgrade checklist
+          </Link>
+          .
         </p>
         <Code code={CARGO_TOML_DEFAULT} lang="toml" />
       </Section>
