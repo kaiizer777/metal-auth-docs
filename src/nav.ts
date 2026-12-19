@@ -242,12 +242,42 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Reference",
     icon: "book",
     links: [
-      { label: "Core & session endpoints", href: "/docs/endpoints-core", icon: "code" },
-      { label: "OAuth & TOTP endpoints", href: "/docs/endpoints-oauth-totp", icon: "code" },
-      { label: "Error handling", href: "/docs/error-handling", icon: "alert" },
-      { label: "API: Core & Config", href: "/docs/api-core-config", icon: "book" },
-      { label: "API: Identity & Auth", href: "/docs/api-identity-auth", icon: "book" },
-      { label: "API: Security & Storage", href: "/docs/api-security-storage", icon: "book" },
+      {
+        label: "Core & session endpoints",
+        href: "/docs/endpoints-core",
+        icon: "code",
+        blurb: "Signup, login, logout, verification, password reset, and session routes.",
+      },
+      {
+        label: "OAuth & TOTP endpoints",
+        href: "/docs/endpoints-oauth-totp",
+        icon: "code",
+        blurb: "Provider redirects, callbacks, TOTP enrollment, verification, and backup codes.",
+      },
+      {
+        label: "Error handling",
+        href: "/docs/error-handling",
+        icon: "alert",
+        blurb: "JSON wire format, AppError, ErrorCode variants, and HTTP status mapping.",
+      },
+      {
+        label: "API: Core & Config",
+        href: "/docs/api-core-config",
+        icon: "book",
+        blurb: "Auth facade, Config, DatabaseBackend, AppState, and route builders.",
+      },
+      {
+        label: "API: Identity & Auth",
+        href: "/docs/api-identity-auth",
+        icon: "book",
+        blurb: "AuthService, EmailDispatcher, SessionService, and transport helpers.",
+      },
+      {
+        label: "API: Security & Storage",
+        href: "/docs/api-security-storage",
+        icon: "book",
+        blurb: "AuthUser, middleware, TotpService, RateLimiter, and DatabaseStore.",
+      },
     ],
   },
   {
