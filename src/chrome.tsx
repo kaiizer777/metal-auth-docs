@@ -955,6 +955,49 @@ const HEADER_QUICK_LINKS: {
 
 const CRATE_VERSION = "0.1.0";
 
+function ThemeToggle({ className = "h-8 w-8" }: { className?: string }) {
+  const { theme, setTheme } = useDocsUI();
+  const isLight = theme === "light";
+  const label = isLight ? "Switch to dark theme" : "Switch to light theme";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isLight ? "dark" : "light")}
+      aria-label={label}
+      aria-pressed={isLight}
+      title={label}
+      className={`inline-flex shrink-0 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${className}`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 [[data-theme=light]_&]:hidden"
+      >
+        <circle cx="8" cy="8" r="2.75" />
+        <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="hidden h-4 w-4 [[data-theme=light]_&]:block"
+      >
+        <path d="M13.25 9.8A5.5 5.5 0 0 1 6.2 2.75a5.5 5.5 0 1 0 7.05 7.05Z" />
+      </svg>
+    </button>
+  );
+}
+
 export function HeaderActions() {
   const pathname = usePathname() ?? "";
 
@@ -1006,6 +1049,8 @@ export function HeaderActions() {
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200/90" />
         v{CRATE_VERSION}
       </span>
+
+      <ThemeToggle className="ml-1 h-8 w-8" />
 
       <a
         href="https://github.com/kaiizer777/metal-auth"
@@ -1129,24 +1174,27 @@ export function MobileNav() {
                 <SiteSearch className="relative mx-2 min-w-0 flex-1 md:hidden" />
               }
               headerAction={
-                <button
-                  ref={closeRef}
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10"
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-3.5 w-3.5"
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <ThemeToggle className="h-7 w-7 max-md:h-10 max-md:w-10" />
+                  <button
+                    ref={closeRef}
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10"
                   >
-                    <path d="m4 4 8 8M12 4l-8 8" strokeLinecap="round" />
-                  </svg>
-                </button>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path d="m4 4 8 8M12 4l-8 8" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
               }
             />
           </div>
