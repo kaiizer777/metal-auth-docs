@@ -48,11 +48,73 @@ export function PageHeader({
   title: string;
   lede: string;
 }) {
+  const pathname = usePathname();
+  const { copyState, triggerCopy } = useCopyFeedback();
+
+  function handleCopyPageLink() {
+    const resolvedPath = pathname || window.location.pathname;
+    const url = new URL(resolvedPath, window.location.origin);
+    void triggerCopy(url.toString());
+  }
+
+  const label =
+    copyState === "copied"
+      ? "Copied"
+      : copyState === "manual"
+        ? "Select + copy manually"
+        : "Copy link";
+
+  const buttonTone =
+    copyState === "copied"
+      ? "border-orange-500/30 bg-orange-500/15 text-orange-300"
+      : "border-zinc-800/80 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800/80 hover:text-orange-300";
+
   return (
     <div className="mb-10 border-b border-zinc-800/70 pb-8">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">
-        {kicker}
-      </p>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">
+          {kicker}
+        </p>
+        <button
+          type="button"
+          onClick={handleCopyPageLink}
+          aria-label="Copy page link"
+          aria-live="polite"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 ${buttonTone}`}
+        >
+          {copyState === "copied" ? (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          ) : (
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          )}
+          <span>{label}</span>
+        </button>
+      </div>
       <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-zinc-50 sm:text-[36px]">
         {title}
       </h1>
