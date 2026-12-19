@@ -1,7 +1,7 @@
 import { Callout, Code, KeyTable, PageHeader, Section } from "@/components";
 
 const CARGO_TEST_UTILS = `[dev-dependencies]
-metal-auth = { version = "0.1", features = ["test-utils"] }
+metal-auth = { version = "0.2", features = ["test-utils"] }
 tower = { version = "0.5", features = ["util"] }
 wiremock = "0.6"
 
