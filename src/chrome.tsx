@@ -938,8 +938,17 @@ const HEADER_QUICK_LINKS: {
   href?: string;
   label: string;
   prefix?: string;
+  isActive?: (pathname: string) => boolean;
 }[] = [
-  { href: "/docs/getting-started", label: "Guides", prefix: "/docs/getting-started" },
+  {
+    href: "/docs/getting-started",
+    label: "Guides",
+    prefix: "/docs/getting-started",
+    isActive: (pathname) =>
+      pathname.startsWith("/docs/") &&
+      !pathname.startsWith("/docs/endpoints-") &&
+      !pathname.startsWith("/docs/api-"),
+  },
   { href: "/docs/endpoints-core", label: "Endpoints", prefix: "/docs/endpoints-" },
   { href: "/docs/api-core-config", label: "API", prefix: "/docs/api-" },
 ];
@@ -967,9 +976,10 @@ export function HeaderActions() {
               </span>
             );
           }
-          const active =
-            pathname === item.prefix ||
-            pathname.startsWith(`${item.prefix}/`);
+          const active = item.isActive
+            ? item.isActive(pathname)
+            : pathname === item.prefix ||
+              pathname.startsWith(`${item.prefix}/`);
           return (
             <Link
               key={item.href}
