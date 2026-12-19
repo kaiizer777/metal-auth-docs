@@ -625,7 +625,6 @@ export function JsonDrawer({
   const pathname = usePathname();
   const { jsonDrawers, setJsonDrawer } = useDocsUI();
   const { copyState, triggerCopy } = useCopyFeedback();
-  const preRef = useRef<HTMLPreElement | null>(null);
   const panelId = useId();
   const formatted = formatJsonPayload(data);
   const drawerKey = `drawer-${hashKey(`${pathname}|${title}|${status ?? ""}|${formatted}`)}`;
