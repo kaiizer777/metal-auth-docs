@@ -7,15 +7,15 @@ edition = "2024"
 rust-version = "1.94"
 
 [dependencies]
-metal-auth = "0.1.0"
+metal-auth = "0.2.0"
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }`;
 
 const CARGO_TOML_FEATURES = `# MySQL backend (drops the default postgres feature)
-metal-auth = { version = "0.1.0", default-features = false, features = ["mysql"] }
+metal-auth = { version = "0.2.0", default-features = false, features = ["mysql"] }
 
 # MongoDB backend
-metal-auth = { version = "0.1.0", default-features = false, features = ["mongodb"] }
+metal-auth = { version = "0.2.0", default-features = false, features = ["mongodb"] }
 
 # Local checkout + test helpers
 metal-auth = { path = "../metal-auth", features = ["test-utils"] }`;
@@ -76,7 +76,7 @@ export default function Installation() {
       <Section title="Cargo dependency">
         <p>
           <code>metal-auth</code> is published on crates.io as{" "}
-          <code>0.1.0</code>, so add it from the registry in{" "}
+          <code>0.2.0</code>, so add it from the registry in{" "}
           <code>Cargo.toml</code>. Pair it with{" "}
           <code>axum = &quot;0.8&quot;</code> and <code>tokio</code> with{" "}
           <code>macros</code> and <code>rt-multi-thread</code> enabled.

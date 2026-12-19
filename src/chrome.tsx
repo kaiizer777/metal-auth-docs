@@ -953,7 +953,7 @@ const HEADER_QUICK_LINKS: {
   { href: "/docs/api-core-config", label: "API", prefix: "/docs/api-" },
 ];
 
-const CRATE_VERSION = "0.1.0";
+const CRATE_VERSION = "0.2.0";
 
 function ThemeToggle({ className = "h-8 w-8" }: { className?: string }) {
   const { theme, setTheme } = useDocsUI();
