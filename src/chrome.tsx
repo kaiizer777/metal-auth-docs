@@ -1240,8 +1240,8 @@ export function Pager() {
       aria-label="Page navigation"
       className="mt-12 flex items-center justify-between gap-4 border-t border-zinc-800/80 pt-6 max-md:gap-2"
     >
-      <div className="min-w-0 flex-1">
-        {prev ? (
+      <div className="min-w-0 flex-1" aria-hidden={prev ? undefined : "true"}>
+        {prev && (
           <Link
             href={prev.href}
             className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
@@ -1253,22 +1253,13 @@ export function Pager() {
               ← {prev.label}
             </span>
           </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="block cursor-not-allowed rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 max-md:px-3"
-          >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-500">
-              Previous
-            </span>
-            <span className="block truncate text-sm font-medium text-zinc-500">
-              ← Coming soon
-            </span>
-          </span>
         )}
       </div>
-      <div className="min-w-0 flex-1 text-right">
-        {next ? (
+      <div
+        className="min-w-0 flex-1 text-right"
+        aria-hidden={next ? undefined : "true"}
+      >
+        {next && (
           <Link
             href={next.href}
             className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
@@ -1280,18 +1271,6 @@ export function Pager() {
               {next.label} →
             </span>
           </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="block cursor-not-allowed rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 max-md:px-3"
-          >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-500">
-              Next
-            </span>
-            <span className="block truncate text-sm font-medium text-zinc-500">
-              Coming soon →
-            </span>
-          </span>
         )}
       </div>
     </nav>
