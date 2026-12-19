@@ -73,11 +73,93 @@ export function Section({
   children: React.ReactNode;
 }) {
   const sectionId = id ?? slugifySectionTitle(title);
+  const { copyState, triggerCopy } = useCopyFeedback();
+
+  function handleAnchorClick(
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    const url = new URL(
+      window.location.pathname,
+      window.location.origin,
+    );
+    url.hash = encodeURIComponent(sectionId);
+    void triggerCopy(url.toString());
+  }
+
+  const anchorVisibility =
+    copyState !== "idle"
+      ? "opacity-100"
+      : "opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100";
+
+  const anchorTone =
+    copyState === "copied"
+      ? "text-orange-400"
+      : "text-zinc-500 hover:text-orange-300";
+
+  const statusText =
+    copyState === "copied"
+      ? "Section link copied"
+      : copyState === "manual"
+        ? "Select and copy section link manually"
+        : "";
+
   return (
-    <section id={sectionId} className="mb-10 scroll-mt-20 [section+&]:border-t [section+&]:border-zinc-800/50 [section+&]:pt-8">
-      <h2 className="mb-4 text-[19px] font-semibold tracking-tight text-zinc-50">
+    <section
+      id={sectionId}
+      className="mb-10 scroll-mt-20 [section+&]:border-t [section+&]:border-zinc-800/50 [section+&]:pt-8"
+    >
+      <h2 className="group mb-4 flex items-center gap-2 text-[19px] font-semibold tracking-tight text-zinc-50">
         {title}
+        <a
+          href={`#${sectionId}`}
+          onClick={handleAnchorClick}
+          aria-label={`Copy link to ${title}`}
+          className={`inline-flex shrink-0 items-center rounded p-0.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 ${anchorVisibility} ${anchorTone}`}
+        >
+          {copyState === "copied" ? (
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          ) : (
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          )}
+        </a>
       </h2>
+      <span className="sr-only" aria-live="polite">
+        {statusText}
+      </span>
       <div className="space-y-4 text-[15px] leading-relaxed text-zinc-400">
         {children}
       </div>
