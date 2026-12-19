@@ -1,115 +1,359 @@
-import { KeyTable, PageHeader, Section } from "@/components";
+import Link from "next/link";
+import { Callout, Code, KeyTable, PageHeader, Section } from "@/components";
+
+const LINK_CLASS =
+  "text-[var(--text-primary)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]";
+
+const SUBHEADING_CLASS =
+  "pt-2 text-sm font-semibold text-[var(--text-primary)]";
+
+const META_BADGE_CLASS =
+  "inline-flex items-center rounded-md border border-[var(--border-top)] bg-[var(--bg-t1)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]";
+
+const META_LINK_CLASS =
+  "inline-flex items-center rounded-md border border-[var(--border-top)] bg-[var(--bg-t1)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)]";
 
 export default function Changelog() {
   return (
     <div>
       <PageHeader
-        kicker="Getting Started"
+        kicker="Get Started"
         title="Changelog"
-        lede="Notable changes in metal-auth tracked from CHANGELOG.md."
+        lede="Release notes and upgrade guidance for metal-auth. The latest release is v0.2.0 (2026-12-19), which upgrades jsonwebtoken to 10, unifies tower-http on 0.6, exposes MIN_CONNECTIONS, makes RateLimiter constructors fallible, and tightens internal constructor visibility."
       />
-      <Section title="Unreleased — Changed">
+
+      <Section title="v0.2.0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={META_BADGE_CLASS}>2026-12-19</span>
+          <a
+            href="https://github.com/kaiizer777/metal-auth/releases/tag/v0.2.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={META_LINK_CLASS}
+          >
+            GitHub Release v0.2.0
+          </a>
+          <a
+            href="https://crates.io/crates/metal-auth/0.2.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={META_LINK_CLASS}
+          >
+            crates.io 0.2.0
+          </a>
+        </div>
+        <p>
+          <code>v0.2.0</code> updates two major middleware/crypto dependencies,
+          adds <code>MIN_CONNECTIONS</code> configuration, makes rate-limiter
+          constructors validate configuration up front, moves two low-level
+          constructors to <code>pub(crate)</code>, and hardens CSRF, TOTP/OAuth
+          proof handling, outbox settlement, and email normalization.
+        </p>
+        <Callout variant="warning" title="Read the breaking changes first">
+          <p>
+            Before bumping your pin to <code>metal-auth = &quot;0.2.0&quot;</code>
+            , review the{" "}
+            <a href="#v0-2-0-breaking-changes" className={LINK_CLASS}>
+              breaking changes
+            </a>{" "}
+            and the{" "}
+            <a href="#upgrading-from-v0-1-0" className={LINK_CLASS}>
+              upgrade checklist
+            </a>{" "}
+            below. Fallible rate-limiter constructors and crate-private{" "}
+            <code>AppConfig::new</code> / <code>AuthServiceImpl::new</code> are
+            compile-time breaks.
+          </p>
+        </Callout>
+      </Section>
+
+      <Section title="v0.2.0 breaking changes">
+        <p>
+          Each item below names the changed surface, why it changed, and the
+          replacement to adopt when upgrading from <code>0.1.0</code>.
+        </p>
+
+        <h3 className={SUBHEADING_CLASS}>
+          1. Upgraded jsonwebtoken to 10 (aws_lc_rs)
+        </h3>
+        <p>
+          <code>jsonwebtoken</code> moved from major <code>9</code> to{" "}
+          <code>10.3</code> with the <code>aws_lc_rs</code> crypto provider. If
+          your workspace pins or re-exports <code>jsonwebtoken</code>, align on
+          version 10 so both crates share one copy.
+        </p>
+        <Code
+          lang="toml"
+          code={`# before
+jsonwebtoken = "9"
+
+# after
+jsonwebtoken = { version = "10.3", features = ["aws_lc_rs"] }`}
+        />
+
+        <h3 className={SUBHEADING_CLASS}>
+          2. Unified tower-http on 0.6
+        </h3>
+        <p>
+          <code>tower-http</code> is unified on a single <code>0.6</code>{" "}
+          version (down from <code>0.7</code>), removing split middleware
+          versions in downstream Axum builds.
+        </p>
+        <Code
+          lang="toml"
+          code={`# before
+tower-http = { version = "0.7", features = ["cors", "trace"] }
+
+# after
+tower-http = { version = "0.6", features = ["cors", "trace"] }`}
+        />
+
+        <h3 className={SUBHEADING_CLASS}>
+          3. MIN_CONNECTIONS exposed for pool floor
+        </h3>
+        <p>
+          <code>Config::from_env()</code> now reads <code>MIN_CONNECTIONS</code>{" "}
+          (default <code>2</code>) instead of hardcoding the pool minimum.
+          Setting <code>MIN_CONNECTIONS</code> above{" "}
+          <code>MAX_CONNECTIONS</code> fails validation with{" "}
+          <code>ConfigError::InvalidValue</code> for{" "}
+          <code>min_connections</code>. See{" "}
+          <Link href="/docs/configuration" className={LINK_CLASS}>
+            configuration
+          </Link>
+          .
+        </p>
+        <Code
+          lang="bash"
+          code={`# optional — defaults to 2
+MIN_CONNECTIONS=2
+MAX_CONNECTIONS=25`}
+        />
+
+        <h3 className={SUBHEADING_CLASS}>
+          4. RateLimiter constructors are now fallible
+        </h3>
+        <p>
+          <code>RateLimiter::with_config</code> and{" "}
+          <code>RateLimiter::with_config_and_capacity</code> now return{" "}
+          <code>Result&lt;Self, ConfigError&gt;</code> and validate enabled
+          configs (rejecting zero <code>window_secs</code> or zero{" "}
+          <code>max_attempts</code>). Disabled zeroed configs and{" "}
+          <code>RateLimitConfig::default()</code> continue to succeed. See{" "}
+          <Link href="/docs/rate-limiting" className={LINK_CLASS}>
+            rate limiting
+          </Link>
+          .
+        </p>
+        <Code
+          lang="rust"
+          code={`// before
+let limiter = RateLimiter::with_config(cfg, store);
+let bounded = RateLimiter::with_config_and_capacity(cfg, cap, store);
+
+// after
+let limiter = RateLimiter::with_config(cfg, store)?;
+let bounded = RateLimiter::with_config_and_capacity(cfg, cap, store)?;`}
+        />
+
+        <h3 className={SUBHEADING_CLASS}>
+          5. AppConfig::new and AuthServiceImpl::new are crate-private
+        </h3>
+        <p>
+          <code>AppConfig::new</code> and <code>AuthServiceImpl::new</code> are
+          now <code>pub(crate)</code>. External callers should construct auth
+          state through <code>Config</code> and <code>AppState</code> (or{" "}
+          <code>Auth::from_env()</code> / <code>Auth::new()</code>). See{" "}
+          <Link href="/docs/core-auth" className={LINK_CLASS}>
+            core auth
+          </Link>
+          .
+        </p>
+        <Code
+          lang="rust"
+          code={`// before (no longer compiles outside metal-auth)
+let app_cfg = AppConfig::new(/* ... */)?;
+let svc = AuthServiceImpl::new(store, app_cfg, dispatcher)?;
+
+// after
+let auth = metal_auth::Auth::from_env().await?;
+// or build from Config + AppState`}
+        />
+
+        <h3 className={SUBHEADING_CLASS}>
+          6. MySQL deadlock retry on concurrent TOTP enrollment
+        </h3>
+        <p>
+          On MySQL, concurrent TOTP enrollment now retries the entire
+          enrollment transaction when InnoDB raises a deadlock instead of
+          propagating the transient failure. See{" "}
+          <Link href="/docs/mysql" className={LINK_CLASS}>
+            MySQL storage
+          </Link>
+          .
+        </p>
+      </Section>
+
+      <Section title="v0.2.0 fixed">
         <KeyTable
           rows={[
             [
-              "OAuth initiation returns authorize_url JSON (PR #210, 2026-12-13)",
-              "POST /oauth/{provider} and POST /oauth/{provider}/link/initiate now return 200 {\"authorize_url\": ...} JSON when the request wants JSON (Accept: application/json, with multi-field Accept headers supported and checked field-by-field, or x-auth-type: bearer); the same oauth_state cookie is set, CSRF/state/session validation is unchanged, and non-JSON requests still receive the 302 redirect to the provider.",
+              "CSRF session classification",
+              "Requests with an expired or missing session pass CSRF checks as anonymous, while live-session requests still require the matching token pair.",
             ],
             [
-              "Breaking: OAuth 2FA challenge cookie handoff",
-              "Browser OAuth logins requiring 2FA now answer 302 to the sanitized destination with the challenge in a short-lived HttpOnly totp_challenge cookie; the token never appears in Location, query, or fragment, while bearer and JSON clients keep the 200 JSON challenge body and receive no cookie.",
+              "TOTP & OAuth proof hardening",
+              "TOTP enrollment, disable, and OAuth unlink take exactly one fresh proof rechecked against the live credential. Unusable password hashes fail as invalid credentials, malformed bodies are rejected without logging submitted values, and oversized unlink bodies return too-large only for supported providers.",
             ],
             [
-              "Breaking: single-live TOTP challenges (PR #207)",
-              "Minting a new challenge revokes the user's prior challenges in the same transaction, and the enrolment-confirmation code is burned on success so it cannot be replayed at login. StoreTx::is_transactional() is a new required method, breaking custom StoreTx implementations.",
+              "Outbox lease fencing & failure age",
+              "Outbox rows record when delivery failed, are purged by failure age, and fence settlement to the claimed lease deadline with the failure timestamp stamped at settlement time.",
             ],
             [
-              "Breaking: fresh proof for TOTP enrolment and OAuth unlink (PR #201)",
-              "POST /auth/totp/enroll now requires the account password (a totp_code sent to enrolment is a VALIDATION_ERROR before any budget is spent), and POST /auth/oauth/{provider}/unlink takes the same fresh-proof body as DELETE /auth/totp: exactly one of password or totp_code. An OAuth-only account (no usable password, no TOTP factor) can neither enrol TOTP nor unlink a provider; this is a known capability regression of the proof-only contract.",
+              "Password-reset token reaping",
+              "Expired password-reset tokens are reaped during maintenance.",
             ],
             [
-              "Breaking: OAuth initiation is POST-only (PR #198)",
-              "GET /oauth/{provider} and GET /oauth/{provider}/link are removed: login initiation is POST /oauth/{provider} (public, session-bound CSRF), link initiation is POST /oauth/{provider}/link/initiate (authenticated, session-bound CSRF), and POST /oauth/{provider}/link still completes linking. On callback, a live session for a different user is rejected by the session-conflict guard and the minted session is discarded.",
+              "Canonical NFC email normalization",
+              "Emails created or looked up through password accounts, MongoDB, and OAuth sign-in are normalized to the same canonical NFC form so equivalent spellings resolve to one identity.",
             ],
             [
-              "Breaking: bare auth router always rate-limits (PR #197)",
-              "handler::auth::routes(service, config) now installs a rate limiter built from config.rate_limit and the service store's shared-state store, so the bare router always rate-limits. AuthServiceImpl::logout now revokes the session row via SessionService::revoke_by_hash.",
+              "MySQL UTC & migration parity",
+              "MySQL sessions are pinned to UTC, primary keys added by ALTER are honored, migration discovery and ALTER parsing are checked in parity tests, and MySQL test URL precedence/pools resolve correctly and run migrations.",
             ],
             [
-              "Breaking: shared database store for rate limits and OAuth state (PR #196)",
-              "Rate limits and OAuth state single-use are now backed by a shared database store (SharedStateStore) shared across replicas: the rate limiter is async, store failures surface as RateLimitRejection::StoreUnavailable (429 with no Retry-After), and the shared-state migration adds rate_limit_windows and consumed_oauth_states. The dashmap dependency is removed, and custom DatabaseStore implementations break because shared_state_store() is a new required method.",
+              "Manifest & test helpers",
+              "Cargo.toml no longer repeats its repository URL as homepage. MySQL and MongoDB test helpers fail loudly instead of reporting a skip that could never happen.",
+            ],
+          ]}
+        />
+      </Section>
+
+      <Section title="Upgrading from v0.1.0">
+        <KeyTable
+          rows={[
+            [
+              "1. Bump Cargo.toml",
+              "Set metal-auth = \"0.2.0\" (see Installation). Align workspace jsonwebtoken to 10.3 (aws_lc_rs) and tower-http to 0.6.",
             ],
             [
-              "Breaking: services hold a DatabaseStore",
-              "Services are retyped onto Arc<dyn DatabaseStore> instead of a Postgres pool. AppState.pool is removed (read AppState::store() instead), and AppState::with_configs_dispatcher_and_store now takes (config, dispatcher, store).",
+              "2. Handle fallible limiters",
+              "Propagate or match Result<RateLimiter, ConfigError> at every RateLimiter::with_config and with_config_and_capacity call site.",
             ],
             [
-              "Breaking: store trait additions",
-              "Guarded store methods were added: UserStore::get_password_hash_locked, SessionStore::get_session_locked, the TOTP locked/guarded methods, and StoreTx::lock_totp_user / StoreTx::now - breaking for custom stores. Mongo-only sqlx error conversions were removed.",
+              "3. Replace private constructors",
+              "Replace any direct AppConfig::new or AuthServiceImpl::new calls with Config and AppState (or Auth::from_env / Auth::new).",
             ],
             [
-              "No route or config change from the store retype",
-              "This retype changed no route, Config field, environment variable, JSON shape, or migration.",
+              "4. Review pool env vars",
+              "Optionally set MIN_CONNECTIONS (default 2) and ensure MIN_CONNECTIONS <= MAX_CONNECTIONS.",
             ],
             [
-              "Breaking: #[non_exhaustive] & 2FA surface",
-              "OAuthCallbackOutcome gains TwoFactorRequired { challenge_token, clear_cookie_header }; RateLimitRejection::Exceeded carries remaining seconds Exceeded(u64); ErrorCode/AppError carry TOTP codes. ErrorCode, AppError, RateLimitRejection, and OAuthCallbackOutcome are now #[non_exhaustive] (add a wildcard arm to exhaustive matches).",
+              "5. Re-run auth tests",
+              "Verify CSRF anonymous vs live-session flows, fresh-proof TOTP/OAuth unlink bodies, and NFC email lookups against your database backend.",
+            ],
+          ]}
+        />
+      </Section>
+
+      <Section title="v0.1.0">
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://github.com/kaiizer777/metal-auth/releases/tag/v0.1.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={META_LINK_CLASS}
+          >
+            GitHub Release v0.1.0
+          </a>
+        </div>
+        <p>
+          <code>metal-auth/CHANGELOG.md</code> does not include a dedicated{" "}
+          <code>[v0.1.0]</code> heading; earlier pre-release changes are
+          preserved verbatim under <code>## [Unreleased]</code> and summarized
+          below without reassigning them to a different version.
+        </p>
+      </Section>
+
+      <Section title="Pre-release changes (Unreleased)">
+        <h3 className={SUBHEADING_CLASS}>Changed</h3>
+        <KeyTable
+          rows={[
+            [
+              "OAuth initiation returns authorize_url JSON",
+              "POST /oauth/{provider} and POST /oauth/{provider}/link/initiate return 200 {\"authorize_url\": ...} when the request accepts JSON (Accept: application/json or x-auth-type: bearer). The same oauth_state cookie is set, CSRF/state/session validation is unchanged, and non-JSON requests still receive the 302 redirect.",
             ],
             [
-              "Breaking: OAuthService constructors",
-              "OAuthService::new, OAuthService::with_providers, and OAuthService::new_with_manager now require Arc<TotpService> to gate session issuance on enabled second factors.",
+              "#[non_exhaustive] & 2FA surface",
+              "OAuthCallbackOutcome gains TwoFactorRequired { challenge_token, clear_cookie_header }; RateLimitRejection::Exceeded carries remaining seconds Exceeded(u64); ErrorCode/AppError carry TOTP codes. ErrorCode, AppError, RateLimitRejection, and OAuthCallbackOutcome are #[non_exhaustive].",
             ],
             [
-              "Breaking: ASYNC_EMAIL_DISPATCH=false rejected",
+              "OAuthService constructors",
+              "OAuthService::new, OAuthService::with_providers, and OAuthService::new_with_manager require Arc<TotpService> to gate session issuance on enabled second factors.",
+            ],
+            [
+              "ASYNC_EMAIL_DISPATCH=false rejected",
               "Config::validate rejects ASYNC_EMAIL_DISPATCH=false at boot; email delivery is always detached. Unset ASYNC_EMAIL_DISPATCH or set it to true.",
             ],
             [
-              "Breaking: EmailDispatcher::new",
-              "EmailDispatcher::new no longer takes a dispatch-mode flag and always delivers on a detached task. Inline blocking dispatch moved to EmailDispatcher::new_blocking (test-utils feature only).",
+              "EmailDispatcher::new",
+              "No longer takes a dispatch-mode flag; always delivers on a detached task. Inline blocking dispatch moved to EmailDispatcher::new_blocking (test-utils feature only).",
             ],
             [
-              "Breaking: OAuthService::link_account removed",
+              "OAuthService::link_account removed",
               "Replaced by OAuthService::link_account_identity, taking provider slug, authorization code, state, and state cookie header explicitly.",
             ],
             [
-              "Breaking: create_provider re-export removed",
+              "create_provider re-export removed",
               "metal_auth::oauth::create_provider is removed; use metal_auth::oauth::provider::create_provider.",
             ],
             [
-              "Breaking: OAuth link/unlink handlers",
-              "handler::oauth::link_account and handler::oauth::unlink_account now return Response instead of Result<_, AppError> so failed calls clear the provider-scoped oauth_state cookie.",
+              "OAuth link/unlink handlers",
+              "handler::oauth::link_account and handler::oauth::unlink_account return Response instead of Result<_, AppError> so failed calls clear the provider-scoped oauth_state cookie.",
             ],
             [
-              "Breaking: Keyless TOTP router failure",
+              "Fresh proof for TOTP enroll & OAuth unlink",
+              "POST /auth/totp/enroll requires the account password (totp_code returns VALIDATION_ERROR before spending budget), and POST /auth/oauth/{provider}/unlink requires exactly one of password or totp_code. OAuth-only accounts without a password or TOTP factor cannot satisfy this proof.",
+            ],
+            [
+              "Keyless TOTP router failure",
               "create_router, routes_with_app_state, routes_with_state, and totp::routes / totp_routes reject keyless configurations at startup and return Result<Router, AppError>.",
             ],
             [
-              "Breaking: OAuth 2FA browser redirect",
-              "OAuthCallbackOutcome::TwoFactorRequired carries the saved destination; browser OAuth logins requiring 2FA answer 302 to the sanitized destination with the challenge in a short-lived HttpOnly totp_challenge cookie (the token never appears in Location, query, or fragment), while bearer and JSON clients keep the unchanged 200 JSON challenge body.",
+              "OAuth 2FA browser challenge cookie",
+              "OAuthCallbackOutcome::TwoFactorRequired carries the saved destination. Browser OAuth logins requiring 2FA return 302 with a short-lived HttpOnly totp_challenge cookie (never in Location, query, or fragment); bearer and JSON clients receive the 200 JSON challenge body with no cookie.",
             ],
             [
-              "Breaking: TotpService::generate_two_factor_token",
-              "Takes credential_hash to bind challenges to the authorizing credential. Migration deletes in-flight challenge rows before adding credential_hash TEXT NOT NULL.",
+              "Single-live TOTP challenges",
+              "Minting a new challenge revokes the user's prior challenges in the same transaction; enrolment-confirmation codes are burned on success. Standalone (non-replica-set) MongoDB fails closed with TransactionNotSupported.",
             ],
             [
-              "Breaking: Config as sole settings source",
+              "TotpService::generate_two_factor_token",
+              "Takes the authorizing credential so challenges are bound to a snapshot of it. The migration deletes in-flight challenge rows before adding credential_hash TEXT NOT NULL.",
+            ],
+            [
+              "Config as sole settings source",
               "Config gains auth: AppConfig and trust_proxy_hops: u8; MAX_CONNECTIONS and TRUST_PROXY_HOPS are read by Config::from_env.",
             ],
             [
-              "Breaking: No .env loading",
+              "No .env loading",
               "Config::from_env reads process environment only; AppConfig::from_env is removed; Auth::from_env is the single env-based Auth constructor (dotenvy is dev-dependency only).",
             ],
             [
-              "Breaking: Auth & AppState constructors",
+              "Auth & AppState constructors",
               "Auth::with_optional_email_sender, Auth::with_config_and_sender, AppState::with_auth_config, AppState::with_auth_service, and AppState::with_email_dispatcher are removed; remaining constructors no longer take Arc<AppConfig>.",
             ],
             [
-              "Breaking: PeerAddr & proxy trust",
+              "PeerAddr & proxy trust",
               "Handlers take PeerAddr; X-Real-IP is no longer read; forwarded headers are honoured only at N = Config::trust_proxy_hops from the right.",
             ],
             [
-              "Breaking: MongoStore & tx 5s budget",
+              "MongoStore & tx 5s budget",
               "Store ops on MongoStore and inside open transactions return within 5s with DatabaseUnavailable while the driver future completes on its own task.",
+            ],
+            [
+              "OAuth initiation is POST-only",
+              "GET /oauth/{provider} and GET /oauth/{provider}/link are removed; login initiation is POST /oauth/{provider}, link initiation is POST /oauth/{provider}/link/initiate, and POST /oauth/{provider}/link completes linking. Callback refuses to replace a different user's live session (403).",
             ],
             [
               "Named weakening mode",
@@ -119,15 +363,27 @@ export default function Changelog() {
               "Detached mailer delivery",
               "Signup and password-reset responses no longer wait for the mailer, and delivery survives client disconnect.",
             ],
+            [
+              "Services hold DatabaseStore",
+              "AppState.pool, pool(), and db() are removed, and with_configs_dispatcher_and_store no longer takes a pool. Services use Arc<dyn DatabaseStore> across PostgreSQL, MySQL, and MongoDB.",
+            ],
+            [
+              "Shared database state store",
+              "RateLimiter::with_config/with_config_and_capacity, OAuthStateManager::new, and OAuthService::new/with_providers require Arc<dyn SharedStateStore> with async Result operations. Run shared-state migrations (20240101000009_create_shared_state.sql on Postgres, migrations/mysql/20240101000006_create_shared_state.sql on MySQL).",
+            ],
           ]}
         />
-      </Section>
-      <Section title="Unreleased — Fixed">
+
+        <h3 className={SUBHEADING_CLASS}>Fixed</h3>
         <KeyTable
           rows={[
             [
+              "Bare router rate limiting & logout",
+              "Bare routes() and hand-built state enforce RateLimitConfig over the shared store and reject zero-window configs at build. Logout revokes the server-side session on every mount.",
+            ],
+            [
               "OAuth link callback",
-              "A link callback whose initiating user no longer exists now returns 403 instead of 500.",
+              "A link callback whose initiating user no longer exists returns 403 instead of 500.",
             ],
             [
               "OAuth state cookie budget",
@@ -158,20 +414,8 @@ export default function Changelog() {
               "User-row locks are narrowed so unrelated child-row inserts no longer block.",
             ],
             [
-              "Test outbox isolation",
-              "The test outbox worker no longer leaks rows into the shared test schema.",
-            ],
-            [
-              "Log-capture tests",
-              "Log-capture tests no longer depend on process-global callsite interest state.",
-            ],
-            [
-              "Bounded failure-injection cleanup",
-              "Failure-injection cleanup is bounded so a stalled connect fails instead of hanging the suite.",
-            ],
-            [
-              "2FA concurrency tests",
-              "Two-factor concurrency tests fail with a clear message instead of hanging and prove lock ordering from pg_locks.",
+              "Test suite isolation",
+              "Test outbox worker no longer leaks rows into the shared schema, log-capture tests avoid global callsite interest state, failure-injection cleanup is bounded, and 2FA concurrency tests prove lock ordering from pg_locks.",
             ],
           ]}
         />
