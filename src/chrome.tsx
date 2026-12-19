@@ -938,11 +938,65 @@ const HEADER_QUICK_LINKS: {
   href?: string;
   label: string;
   prefix?: string;
+  isActive?: (pathname: string) => boolean;
 }[] = [
-  { href: "/docs/getting-started", label: "Guides", prefix: "/docs/getting-started" },
+  {
+    href: "/docs/getting-started",
+    label: "Guides",
+    prefix: "/docs/getting-started",
+    isActive: (pathname) =>
+      pathname.startsWith("/docs/") &&
+      !pathname.startsWith("/docs/endpoints-") &&
+      !pathname.startsWith("/docs/api-"),
+  },
   { href: "/docs/endpoints-core", label: "Endpoints", prefix: "/docs/endpoints-" },
   { href: "/docs/api-core-config", label: "API", prefix: "/docs/api-" },
 ];
+
+const CRATE_VERSION = "0.1.0";
+
+function ThemeToggle({ className = "h-8 w-8" }: { className?: string }) {
+  const { theme, setTheme } = useDocsUI();
+  const isLight = theme === "light";
+  const label = isLight ? "Switch to dark theme" : "Switch to light theme";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isLight ? "dark" : "light")}
+      aria-label={label}
+      aria-pressed={isLight}
+      title={label}
+      className={`inline-flex shrink-0 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${className}`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 [[data-theme=light]_&]:hidden"
+      >
+        <circle cx="8" cy="8" r="2.75" />
+        <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="hidden h-4 w-4 [[data-theme=light]_&]:block"
+      >
+        <path d="M13.25 9.8A5.5 5.5 0 0 1 6.2 2.75a5.5 5.5 0 1 0 7.05 7.05Z" />
+      </svg>
+    </button>
+  );
+}
 
 export function HeaderActions() {
   const pathname = usePathname() ?? "";
@@ -965,9 +1019,10 @@ export function HeaderActions() {
               </span>
             );
           }
-          const active =
-            pathname === item.prefix ||
-            pathname.startsWith(`${item.prefix}/`);
+          const active = item.isActive
+            ? item.isActive(pathname)
+            : pathname === item.prefix ||
+              pathname.startsWith(`${item.prefix}/`);
           return (
             <Link
               key={item.href}
@@ -992,8 +1047,10 @@ export function HeaderActions() {
 
       <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200/90" />
-        v0.1.0
+        v{CRATE_VERSION}
       </span>
+
+      <ThemeToggle className="ml-1 h-8 w-8" />
 
       <a
         href="https://github.com/kaiizer777/metal-auth"
@@ -1117,24 +1174,27 @@ export function MobileNav() {
                 <SiteSearch className="relative mx-2 min-w-0 flex-1 md:hidden" />
               }
               headerAction={
-                <button
-                  ref={closeRef}
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10"
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-3.5 w-3.5"
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <ThemeToggle className="h-7 w-7 max-md:h-10 max-md:w-10" />
+                  <button
+                    ref={closeRef}
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10"
                   >
-                    <path d="m4 4 8 8M12 4l-8 8" strokeLinecap="round" />
-                  </svg>
-                </button>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path d="m4 4 8 8M12 4l-8 8" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
               }
             />
           </div>
@@ -1180,8 +1240,8 @@ export function Pager() {
       aria-label="Page navigation"
       className="mt-12 flex items-center justify-between gap-4 border-t border-zinc-800/80 pt-6 max-md:gap-2"
     >
-      <div className="min-w-0 flex-1">
-        {prev ? (
+      <div className="min-w-0 flex-1" aria-hidden={prev ? undefined : "true"}>
+        {prev && (
           <Link
             href={prev.href}
             className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
@@ -1193,22 +1253,13 @@ export function Pager() {
               ← {prev.label}
             </span>
           </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="block cursor-not-allowed rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 max-md:px-3"
-          >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-500">
-              Previous
-            </span>
-            <span className="block truncate text-sm font-medium text-zinc-500">
-              ← Coming soon
-            </span>
-          </span>
         )}
       </div>
-      <div className="min-w-0 flex-1 text-right">
-        {next ? (
+      <div
+        className="min-w-0 flex-1 text-right"
+        aria-hidden={next ? undefined : "true"}
+      >
+        {next && (
           <Link
             href={next.href}
             className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
@@ -1220,18 +1271,6 @@ export function Pager() {
               {next.label} →
             </span>
           </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="block cursor-not-allowed rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 max-md:px-3"
-          >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-500">
-              Next
-            </span>
-            <span className="block truncate text-sm font-medium text-zinc-500">
-              Coming soon →
-            </span>
-          </span>
         )}
       </div>
     </nav>
