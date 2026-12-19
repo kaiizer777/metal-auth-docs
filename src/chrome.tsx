@@ -944,6 +944,8 @@ const HEADER_QUICK_LINKS: {
   { href: "/docs/api-core-config", label: "API", prefix: "/docs/api-" },
 ];
 
+const CRATE_VERSION = "0.1.0";
+
 export function HeaderActions() {
   const pathname = usePathname() ?? "";
 
@@ -992,7 +994,7 @@ export function HeaderActions() {
 
       <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200/90" />
-        v0.1.0
+        v{CRATE_VERSION}
       </span>
 
       <a
