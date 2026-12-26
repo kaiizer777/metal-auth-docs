@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, Code, KeyTable, PageHeader, Section } from "@/components";
 
 const LINK_CLASS =
-  "text-orange-300 underline underline-offset-2 hover:text-orange-200";
+  "text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800";
 
 const RATE_LIMITER_CONFIG_RUST = `use std::sync::Arc;
 use metal_auth::config::RateLimitConfig;

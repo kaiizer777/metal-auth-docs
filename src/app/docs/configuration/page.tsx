@@ -82,7 +82,7 @@ export default function Configuration() {
           before booting. See{" "}
           <Link
             href="/docs/api-core-config"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             API: Core &amp; Config
           </Link>{" "}
@@ -146,7 +146,7 @@ export default function Configuration() {
           that consumes them.
         </p>
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">
           Database
         </h3>
         <KeyTable
@@ -174,14 +174,14 @@ export default function Configuration() {
           Pool sizing and backend selection are covered in{" "}
           <Link
             href="/docs/storage-overview"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             Storage overview
           </Link>
           .
         </p>
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">
           Server and CORS
         </h3>
         <KeyTable
@@ -206,7 +206,7 @@ export default function Configuration() {
           ]}
         />
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">
           Session cookies and lifetimes
         </h3>
         <KeyTable
@@ -237,21 +237,21 @@ export default function Configuration() {
           Cookie behavior and rotation are described in{" "}
           <Link
             href="/docs/sessions"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             Sessions
           </Link>{" "}
           and{" "}
           <Link
             href="/docs/security-baseline"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             Security baseline
           </Link>
           .
         </p>
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">
           Rate limit
         </h3>
         <KeyTable
@@ -269,14 +269,14 @@ export default function Configuration() {
           Key shapes and 429 handling are on{" "}
           <Link
             href="/docs/rate-limiting"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             Rate limiting
           </Link>
           .
         </p>
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">TOTP</h3>
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">TOTP</h3>
         <KeyTable
           rows={[
             [
@@ -307,14 +307,14 @@ export default function Configuration() {
           TOTP flows are documented in{" "}
           <Link
             href="/docs/totp-2fa"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             TOTP 2FA
           </Link>
           .
         </p>
 
-        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200">
+        <h3 className="pt-2 text-[15px] font-semibold text-zinc-200 light:text-zinc-900">
           Email and outbox
         </h3>
         <KeyTable
@@ -342,7 +342,7 @@ export default function Configuration() {
           Outbox delivery is covered in{" "}
           <Link
             href="/docs/email-hooks"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             Email &amp; hooks
           </Link>
@@ -354,7 +354,7 @@ export default function Configuration() {
           documented with each provider in{" "}
           <Link
             href="/docs/oauth-overview"
-            className="text-orange-300 underline underline-offset-2 hover:text-orange-200"
+            className="text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800"
           >
             OAuth overview
           </Link>

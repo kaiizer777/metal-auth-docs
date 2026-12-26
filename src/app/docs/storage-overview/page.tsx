@@ -88,7 +88,7 @@ export default function StorageOverviewPage() {
           ]}
         />
         <Code code={STORE_TRAIT_CODE} lang="rust" />
-        <h3 className="text-[16px] font-semibold text-zinc-100">
+        <h3 className="text-[16px] font-semibold text-zinc-100 light:text-zinc-900">
           Custom store checklist (#195)
         </h3>
         <p>

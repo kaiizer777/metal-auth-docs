@@ -538,19 +538,19 @@ export default function AuthFlowsPage() {
       <Section title="React full-stack integration">
         <p>
           Cookie-mode React client wiring with{" "}
-          <code className="font-mono text-[13px] text-zinc-200">
+          <code className="font-mono text-[13px] text-zinc-200 light:text-zinc-800">
             credentials: &quot;include&quot;
           </code>
           ,{" "}
-          <code className="font-mono text-[13px] text-zinc-200">
+          <code className="font-mono text-[13px] text-zinc-200 light:text-zinc-800">
             X-CSRF-Token
           </code>{" "}
           read from the{" "}
-          <code className="font-mono text-[13px] text-zinc-200">
+          <code className="font-mono text-[13px] text-zinc-200 light:text-zinc-800">
             csrf_token
           </code>{" "}
           cookie on state-changing requests, typed{" "}
-          <code className="font-mono text-[13px] text-zinc-200">
+          <code className="font-mono text-[13px] text-zinc-200 light:text-zinc-800">
             {"{ code, message }"}
           </code>{" "}
           error parsing, and TOTP challenge handoff.

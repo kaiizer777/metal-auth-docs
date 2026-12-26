@@ -120,17 +120,41 @@ function emitChange() {
 
 function syncDomPreferences(storageKey: string, label: string) {
   if (typeof document === "undefined") return;
+
   if (storageKey === DB_ENGINE_STORAGE_KEY) {
     document.documentElement.dataset.dbEngine = label;
     setCookie("metal-auth-docs-db-engine", label);
     return;
   }
+
+  if (!storageKey.endsWith("-language")) return;
+
   document.documentElement.dataset.codeLang = label;
   setCookie("metal-auth-docs-code-lang", label);
   try {
     window.localStorage.setItem(CODE_LANG_STORAGE_KEY, label);
   } catch {
     // Ignore storage quota/access errors.
+  }
+}
+
+function syncSnapshotToDom(snapshot: DocsUISnapshot) {
+  if (typeof document === "undefined") return;
+
+  document.documentElement.dataset.theme = snapshot.theme;
+
+  const dbEngine = snapshot.codeTabs[DB_ENGINE_STORAGE_KEY];
+  if (dbEngine) {
+    document.documentElement.dataset.dbEngine = dbEngine;
+  }
+
+  try {
+    const codeLang = window.localStorage.getItem(CODE_LANG_STORAGE_KEY);
+    if (codeLang) {
+      document.documentElement.dataset.codeLang = codeLang;
+    }
+  } catch {
+    // Ignore storage access errors in restricted/private contexts.
   }
 }
 
@@ -143,9 +167,11 @@ function subscribe(listener: () => void): () => void {
       e.key === THEME_STORAGE_KEY ||
       e.key === SIDEBAR_STORAGE_KEY ||
       e.key === JSON_DRAWER_STORAGE_KEY ||
+      e.key === CODE_LANG_STORAGE_KEY ||
       e.key.startsWith(CODE_TAB_PREFIX)
     ) {
       currentSnapshot = readSnapshotFromStorage();
+      syncSnapshotToDom(currentSnapshot);
       emitChange();
     }
   };
@@ -163,6 +189,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function updateTheme(theme: DocsTheme) {
+  const prev = getClientSnapshot();
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
@@ -172,7 +199,6 @@ function updateTheme(theme: DocsTheme) {
     document.documentElement.dataset.theme = theme;
     setCookie("metal-auth-docs-theme", theme);
   }
-  const prev = getClientSnapshot();
   if (prev.theme === theme) return;
   currentSnapshot = { ...prev, theme };
   emitChange();

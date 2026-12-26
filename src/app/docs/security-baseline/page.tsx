@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, Code, KeyTable, PageHeader, Section } from "@/components";
 
 const LINK_CLASS =
-  "text-orange-300 underline underline-offset-2 hover:text-orange-200";
+  "text-orange-300 underline underline-offset-2 hover:text-orange-200 light:text-orange-700 light:hover:text-orange-800";
 
 const ARGON2_RUST = `use metal_auth::config::AppConfig;
 use metal_auth::crypto::argon2::hash_password;

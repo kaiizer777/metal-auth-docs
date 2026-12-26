@@ -20,19 +20,28 @@ import {
 function useCopyFeedback() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+  const seqRef = useRef(0);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (timerRef.current !== null) clearTimeout(timerRef.current);
     };
   }, []);
 
   async function triggerCopy(text: string) {
-    setCopyState(await attemptCopy(() => navigator.clipboard.writeText(text)));
+    const seq = ++seqRef.current;
+    const outcome = await attemptCopy(() => navigator.clipboard.writeText(text));
+    if (!mountedRef.current || seq !== seqRef.current) return;
+
+    setCopyState(outcome);
     if (timerRef.current !== null) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      setCopyState("idle");
       timerRef.current = null;
+      if (!mountedRef.current) return;
+      setCopyState("idle");
     }, 1600);
   }
 
@@ -66,13 +75,13 @@ export function PageHeader({
 
   const buttonTone =
     copyState === "copied"
-      ? "border-orange-500/30 bg-orange-500/15 text-orange-300"
-      : "border-zinc-800/80 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800/80 hover:text-orange-300";
+      ? "border-orange-500/30 bg-orange-500/15 text-orange-300 light:border-orange-600/30 light:bg-orange-500/10 light:text-orange-700"
+      : "border-zinc-800/80 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800/80 hover:text-orange-300 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600 light:hover:bg-zinc-50 light:hover:text-orange-700";
 
   return (
-    <div className="mb-10 border-b border-zinc-800/70 pb-8">
+    <div className="mb-10 border-b border-zinc-800/70 pb-8 light:border-[#d5cfc4]">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400 light:text-orange-700">
           {kicker}
         </p>
         <button
@@ -115,10 +124,10 @@ export function PageHeader({
           <span>{label}</span>
         </button>
       </div>
-      <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-zinc-50 sm:text-[36px]">
+      <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] text-zinc-50 sm:text-[36px] light:text-zinc-950">
         {title}
       </h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-zinc-400">
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-zinc-400 light:text-zinc-600">
         {lede}
       </p>
     </div>
@@ -164,8 +173,8 @@ export function Section({
 
   const anchorTone =
     copyState === "copied"
-      ? "text-orange-400"
-      : "text-zinc-500 hover:text-orange-300";
+      ? "text-orange-400 light:text-orange-600"
+      : "text-zinc-500 hover:text-orange-300 light:text-zinc-400 light:hover:text-orange-700";
 
   const statusText =
     copyState === "copied"
@@ -177,9 +186,9 @@ export function Section({
   return (
     <section
       id={sectionId}
-      className="mb-10 scroll-mt-20 [section+&]:border-t [section+&]:border-zinc-800/50 [section+&]:pt-8"
+      className="mb-10 scroll-mt-20 [section+&]:border-t [section+&]:border-zinc-800/50 [section+&]:pt-8 light:[section+&]:border-zinc-200"
     >
-      <h2 className="group mb-4 flex items-center gap-2 text-[19px] font-semibold tracking-tight text-zinc-50">
+      <h2 className="group mb-4 flex items-center gap-2 text-[19px] font-semibold tracking-tight text-zinc-50 light:text-zinc-950">
         {title}
         <a
           href={`#${sectionId}`}
@@ -222,7 +231,7 @@ export function Section({
       <span className="sr-only" aria-live="polite">
         {statusText}
       </span>
-      <div className="space-y-4 text-[15px] leading-relaxed text-zinc-400">
+      <div className="space-y-4 text-[15px] leading-relaxed text-zinc-400 light:text-zinc-700">
         {children}
       </div>
     </section>
@@ -330,6 +339,10 @@ export function Code({
       : undefined;
   const storageKey = snippetSyncStorageKey(effectiveSyncKey);
 
+  useEffect(() => {
+    setLocalActive(0);
+  }, [effectiveSyncKey]);
+
   const storedLabel = storageKey ? getCodeTabLabel(effectiveSyncKey) : undefined;
   const rawActive =
     storageKey && list !== undefined && storedLabel !== undefined
@@ -414,9 +427,9 @@ export function Code({
       data-snippet
       data-lang={shownLang}
       data-code-sync={effectiveSyncKey}
-      className="docs-snippet overflow-hidden rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900 to-zinc-900/90 shadow-[0_1px_2px_rgba(0,0,0,0.5),0_6px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="docs-snippet overflow-hidden rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900 to-zinc-900/90 shadow-[0_1px_2px_rgba(0,0,0,0.5),0_6px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-[#d5cfc4] light:from-[#e8e4dc] light:to-[#e4dfd6] light:shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-black/40 bg-zinc-900/75 px-4 py-1.5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]">
+      <div className="flex items-center justify-between gap-2 border-b border-black/40 bg-zinc-900/75 px-4 py-1.5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)] light:border-[#d5cfc4] light:bg-[#dfd9ce] light:shadow-none">
         {list !== undefined ? (
           <div
             role="tablist"
@@ -437,8 +450,8 @@ export function Code({
                 onClick={() => selectTab(i)}
                 className={`shrink-0 rounded-md px-2 py-1 font-mono text-[11px] transition-colors active:translate-y-px max-md:min-h-[40px] max-md:px-3 ${
                   i === clamped
-                    ? "border border-zinc-700/80 border-t-white/15 bg-gradient-to-b from-zinc-700/80 to-zinc-800 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "border border-transparent text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300"
+                    ? "border border-zinc-700/80 border-t-white/15 bg-gradient-to-b from-zinc-700/80 to-zinc-800 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] light:border-zinc-300 light:from-[#eae6de] light:to-[#e5e0d7] light:text-orange-700 light:shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "border border-transparent text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300 light:text-zinc-600 light:hover:bg-zinc-200/70 light:hover:text-zinc-900"
                 }`}
               >
                 {tab.label}
@@ -448,11 +461,11 @@ export function Code({
         ) : (
           <div className="flex min-w-0 items-center gap-2">
             {shownFilename ? (
-              <span className="docs-snippet-filename truncate font-mono text-[11px] text-zinc-300">
+              <span className="docs-snippet-filename truncate font-mono text-[11px] text-zinc-300 light:text-zinc-700">
                 {shownFilename}
               </span>
             ) : (
-              <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 light:text-zinc-600">
                 {shownLang}
               </span>
             )}
@@ -481,18 +494,18 @@ export function Code({
                     }
                   >
                     {tabFilename && (
-                      <span className="docs-snippet-filename hidden truncate font-mono text-[11px] text-zinc-400 sm:inline">
+                      <span className="docs-snippet-filename hidden truncate font-mono text-[11px] text-zinc-400 sm:inline light:text-zinc-600">
                         {tabFilename}
                       </span>
                     )}
-                    <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-zinc-500 light:text-zinc-600">
                       {tabLang}
                     </span>
                   </span>
                 );
               })
             : shownFilename && (
-                <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-zinc-500 light:text-zinc-600">
                   {shownLang}
                 </span>
               )}
@@ -502,8 +515,8 @@ export function Code({
             aria-label={copyAriaLabel}
             className={`shrink-0 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] max-md:min-h-[40px] ${
               copyState === "copied"
-                ? "border-orange-500/30 border-t-orange-400/40 bg-orange-500/15 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-                : "border-zinc-800/80 border-t-zinc-700/60 bg-zinc-900/80 text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-zinc-800 hover:text-orange-300"
+                ? "border-orange-500/30 border-t-orange-400/40 bg-orange-500/15 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.35)] light:border-orange-600/30 light:bg-orange-500/10 light:text-orange-700 light:shadow-none"
+                : "border-zinc-800/80 border-t-zinc-700/60 bg-zinc-900/80 text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-zinc-800 hover:text-orange-300 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600 light:shadow-[0_1px_2px_rgba(0,0,0,0.04)] light:hover:bg-zinc-50 light:hover:text-orange-700"
             }`}
           >
             {snippetCopyLabel(copyState)}
@@ -525,7 +538,7 @@ export function Code({
               data-tab-label={tab.label}
               hidden={!isActive}
               tabIndex={isActive ? 0 : -1}
-              className="max-h-[70vh] overflow-auto bg-zinc-950/60 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
+              className="max-h-[70vh] overflow-auto bg-zinc-950/60 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] light:bg-[#e8e4dc] light:text-zinc-800 light:shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]"
             >
               <CodeLines
                 text={resolveSnippetText(tab.code, code)}
@@ -539,7 +552,7 @@ export function Code({
         <pre
           ref={preRef}
           onScroll={handlePreScroll}
-          className="max-h-[70vh] overflow-auto bg-zinc-950/60 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
+          className="max-h-[70vh] overflow-auto bg-zinc-950/60 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] light:bg-[#e8e4dc] light:text-zinc-800 light:shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]"
         >
           <CodeLines
             text={text}
@@ -554,18 +567,18 @@ export function Code({
 
 export function KeyTable({ rows }: { rows: [string, string][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-white/[0.10] border-t-white/[0.16] bg-[#0c0c0e] pt-1 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.05)]">
+    <div className="overflow-x-auto rounded-lg border border-white/[0.10] border-t-white/[0.16] bg-[#0c0c0e] pt-1 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.05)] light:border-[#d5cfc4] light:bg-[#eae6de] light:shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
       <table className="w-full text-left text-sm">
         <tbody>
           {rows.map(([key, value]) => (
             <tr
               key={key}
-              className="border-b border-white/[0.06] transition-colors hover:bg-white/[0.025] last:border-0"
+              className="border-b border-white/[0.06] transition-colors hover:bg-white/[0.025] last:border-0 light:border-[#d5cfc4] light:hover:bg-zinc-50"
             >
-              <td className="w-56 shrink-0 border-r border-white/[0.05] px-4 py-3 align-top font-mono text-[12px] font-medium text-orange-300/95 max-md:w-32 max-md:px-3">
+              <td className="w-56 shrink-0 border-r border-white/[0.05] px-4 py-3 align-top font-mono text-[12px] font-medium text-orange-300/95 max-md:w-32 max-md:px-3 light:border-[#d5cfc4] light:text-orange-700">
                 {key}
               </td>
-              <td className="px-4 py-3 text-[13px] leading-relaxed text-zinc-200 max-md:px-3">
+              <td className="px-4 py-3 text-[13px] leading-relaxed text-zinc-200 max-md:px-3 light:text-zinc-700">
                 {value}
               </td>
             </tr>
@@ -582,23 +595,23 @@ export function EndpointTable({
   rows: [method: string, path: string, notes: string][];
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)]">
+    <div className="overflow-x-auto rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] light:border-[#d5cfc4] light:from-[#eae6de] light:to-[#e5e0d7]/80 light:shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
       <table className="w-full text-left text-sm">
         <tbody>
           {rows.map(([method, path, notes]) => (
             <tr
               key={`${method} ${path}`}
-              className="border-b border-zinc-800/70 last:border-0"
+              className="border-b border-zinc-800/70 last:border-0 light:border-[#d5cfc4]"
             >
               <td className="whitespace-nowrap px-4 py-2.5 align-top font-mono">
-                <span className="inline-flex rounded border border-orange-500/25 border-t-orange-400/30 bg-orange-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-orange-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <span className="inline-flex rounded border border-orange-500/25 border-t-orange-400/30 bg-orange-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-orange-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] light:border-orange-600/25 light:bg-orange-500/10 light:text-orange-700 light:shadow-none">
                   {method}
                 </span>
               </td>
-              <td className="whitespace-nowrap px-4 py-2.5 align-top font-mono text-[12px] text-zinc-200">
+              <td className="whitespace-nowrap px-4 py-2.5 align-top font-mono text-[12px] text-zinc-200 light:text-zinc-900">
                 {path}
               </td>
-              <td className="px-4 py-2.5 text-[13px] text-zinc-400">{notes}</td>
+              <td className="px-4 py-2.5 text-[13px] text-zinc-400 light:text-zinc-600">{notes}</td>
             </tr>
           ))}
         </tbody>
@@ -610,19 +623,19 @@ export function EndpointTable({
 export type CalloutVariant = "warning" | "security" | "info" | "note" | "tip";
 
 const CALLOUT_STYLES: Record<CalloutVariant, string> = {
-  warning: "border-amber-400/30 bg-amber-400/5 text-amber-200/90",
-  security: "border-red-400/30 bg-red-400/5 text-red-200/90",
-  info: "border-orange-400/30 bg-orange-400/5 text-zinc-300",
-  note: "border-sky-400/30 bg-sky-400/5 text-sky-100/90",
-  tip: "border-teal-400/30 bg-teal-400/5 text-teal-100/90",
+  warning: "border-amber-400/30 bg-amber-400/5 text-amber-200/90 light:border-amber-500/35 light:bg-amber-50 light:text-amber-950",
+  security: "border-red-400/30 bg-red-400/5 text-red-200/90 light:border-red-500/35 light:bg-red-50 light:text-red-950",
+  info: "border-orange-400/30 bg-orange-400/5 text-zinc-300 light:border-orange-500/35 light:bg-orange-50 light:text-zinc-800",
+  note: "border-sky-400/30 bg-sky-400/5 text-sky-100/90 light:border-sky-500/35 light:bg-sky-50 light:text-sky-950",
+  tip: "border-teal-400/30 bg-teal-400/5 text-teal-100/90 light:border-teal-500/35 light:bg-teal-50 light:text-teal-950",
 };
 
 const CALLOUT_ACCENTS: Record<CalloutVariant, string> = {
-  warning: "text-amber-300",
-  security: "text-red-300",
-  info: "text-orange-300",
-  note: "text-sky-300",
-  tip: "text-orange-300",
+  warning: "text-amber-300 light:text-amber-700",
+  security: "text-red-300 light:text-red-700",
+  info: "text-orange-300 light:text-orange-700",
+  note: "text-sky-300 light:text-sky-700",
+  tip: "text-orange-300 light:text-teal-700",
 };
 
 function CalloutIcon({ variant }: { variant: CalloutVariant }) {
@@ -689,7 +702,7 @@ export function Callout({
       role="note"
       aria-label={title}
       data-variant={variant}
-      className={`rounded-lg border px-4 py-3.5 text-sm leading-relaxed shadow-[0_1px_2px_rgba(0,0,0,0.35),0_4px_10px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.06)] ${CALLOUT_STYLES[variant]}`}
+      className={`rounded-lg border px-4 py-3.5 text-sm leading-relaxed shadow-[0_1px_2px_rgba(0,0,0,0.35),0_4px_10px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.06)] light:shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${CALLOUT_STYLES[variant]}`}
     >
       <div className="mb-1 flex items-center gap-2">
         <CalloutIcon variant={variant} />
@@ -704,19 +717,19 @@ function statusTierClasses(status: number | string): string {
   const code = typeof status === "number" ? status : Number.parseInt(status, 10);
   if (Number.isFinite(code)) {
     if (code >= 200 && code < 300) {
-      return "border-orange-400/30 bg-orange-400/10 text-orange-300";
+      return "border-orange-400/30 bg-orange-400/10 text-orange-300 light:border-orange-600/25 light:bg-orange-500/10 light:text-orange-700";
     }
     if (code >= 300 && code < 400) {
-      return "border-sky-400/30 bg-sky-400/10 text-sky-300";
+      return "border-sky-400/30 bg-sky-400/10 text-sky-300 light:border-sky-600/25 light:bg-sky-500/10 light:text-sky-700";
     }
     if (code >= 400 && code < 500) {
-      return "border-amber-400/30 bg-amber-400/10 text-amber-300";
+      return "border-amber-400/30 bg-amber-400/10 text-amber-300 light:border-amber-600/25 light:bg-amber-500/10 light:text-amber-800";
     }
     if (code >= 500 && code < 600) {
-      return "border-red-400/30 bg-red-400/10 text-red-300";
+      return "border-red-400/30 bg-red-400/10 text-red-300 light:border-red-600/25 light:bg-red-500/10 light:text-red-700";
     }
   }
-  return "border-zinc-700 bg-zinc-800/80 text-zinc-300";
+  return "border-zinc-700 bg-zinc-800/80 text-zinc-300 light:border-zinc-300 light:bg-zinc-100 light:text-zinc-700";
 }
 
 export function StatusBadge({
@@ -782,15 +795,15 @@ export function JsonDrawer({
   return (
     <div
       data-json-drawer={drawerKey}
-      className="docs-snippet overflow-hidden rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900 to-zinc-900/90 shadow-[0_1px_2px_rgba(0,0,0,0.5),0_6px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="docs-snippet overflow-hidden rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900 to-zinc-900/90 shadow-[0_1px_2px_rgba(0,0,0,0.5),0_6px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-[#d5cfc4] light:from-[#e8e4dc] light:to-[#e4dfd6] light:shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.04)]"
     >
-      <div className="flex items-center justify-between gap-2 bg-zinc-900/75 px-4 py-1.5">
+      <div className="flex items-center justify-between gap-2 bg-zinc-900/75 px-4 py-1.5 light:bg-[#dfd9ce]">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setJsonDrawer(drawerKey, !open)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left text-xs font-medium text-zinc-200 transition-colors hover:text-zinc-50"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left text-xs font-medium text-zinc-200 transition-colors hover:text-zinc-50 light:text-zinc-800 light:hover:text-zinc-950"
         >
           <svg
             width="14"
@@ -803,8 +816,8 @@ export function JsonDrawer({
             strokeLinejoin="round"
             aria-hidden="true"
             data-drawer-chevron=""
-            className={`docs-drawer-chevron shrink-0 text-zinc-500 transition-transform duration-150 ${
-              open ? "rotate-90 text-orange-300" : ""
+            className={`docs-drawer-chevron shrink-0 text-zinc-500 transition-transform duration-150 light:text-zinc-600 ${
+              open ? "rotate-90 text-orange-300 light:text-orange-700" : ""
             }`}
           >
             <path d="m9 6 6 6-6 6" />
@@ -821,8 +834,8 @@ export function JsonDrawer({
           aria-live="polite"
           className={`shrink-0 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ${
             copyState === "copied"
-              ? "border-orange-500/30 border-t-orange-400/40 bg-orange-500/15 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-              : "border-zinc-800/80 border-t-zinc-700/60 bg-zinc-900/80 text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-zinc-800 hover:text-orange-300"
+              ? "border-orange-500/30 border-t-orange-400/40 bg-orange-500/15 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.35)] light:border-orange-600/30 light:bg-orange-500/10 light:text-orange-700 light:shadow-none"
+              : "border-zinc-800/80 border-t-zinc-700/60 bg-zinc-900/80 text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-zinc-800 hover:text-orange-300 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600 light:shadow-[0_1px_2px_rgba(0,0,0,0.04)] light:hover:bg-zinc-50 light:hover:text-orange-700"
           }`}
         >
           {snippetCopyLabel(copyState)}
@@ -832,9 +845,9 @@ export function JsonDrawer({
         id={panelId}
         data-drawer-panel=""
         hidden={!open}
-        className="border-t border-zinc-800/70"
+        className="border-t border-zinc-800/70 light:border-[#d5cfc4]"
       >
-        <pre className="max-h-[70vh] overflow-auto bg-zinc-950/60 px-4 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]">
+        <pre className="max-h-[70vh] overflow-auto bg-zinc-950/60 px-4 py-3.5 text-[12px] leading-[1.55] text-zinc-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] light:bg-[#e8e4dc] light:text-zinc-800 light:shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]">
           <code>
             {tokens.map((tok, i) =>
               tok.kind === "plain" ? (
