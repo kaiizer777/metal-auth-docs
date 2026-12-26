@@ -213,7 +213,7 @@ export default function Configuration() {
           rows={[
             [
               "SESSION_COOKIE_NAME",
-              "Default: sid. The name totp_challenge is reserved (config::TOTP_CHALLENGE_COOKIE, not crate-root re-exported) and SessionConfig::validate rejects it as the session cookie name.",
+              "Default: sid. The name totp_challenge is reserved (config::TOTP_CHALLENGE_COOKIE, not crate-root re-exported) and SessionConfig::validate rejects it. Startup rejects __Host- unless cookie_secure is true, cookie_path is /, and no cookie_domain is set, and rejects __Secure- unless cookie_secure is true. Prefix recognition is case-insensitive per RFC 6265bis, so non-canonical casing is also rejected.",
             ],
             ["SESSION_COOKIE_DOMAIN", "Unset by default (host-only cookie)."],
             ["SESSION_COOKIE_PATH", "Default: / (site root)."],
@@ -338,6 +338,12 @@ export default function Configuration() {
             ],
           ]}
         />
+        <Callout variant="warning" title="Email sender requirement">
+          Construction rejects configurations that require email verification
+          without an email sender, instead of stranding verification and reset
+          mail. Without a sender, the outbox worker logs once at startup that
+          it is maintenance-only.
+        </Callout>
         <p>
           Outbox delivery is covered in{" "}
           <Link
@@ -378,7 +384,7 @@ export default function Configuration() {
             ],
             [
               "oauth.state_cookie_name",
-              "Must differ from the session cookie name.",
+              "Startup rejects OAUTH_STATE_COOKIE_NAME if it collides with the session, CSRF, or TOTP challenge cookie name.",
             ],
           ]}
         />

@@ -66,6 +66,12 @@ export default function SecurityBaselinePage() {
           .
         </p>
         <Code code={ARGON2_RUST} lang="rust" />
+        <p>
+          On successful login, stored password hashes created with older Argon2
+          parameters are rehashed to the configured cost. If a concurrent
+          password change wins the race, the login fails instead of issuing a
+          session for a superseded password.
+        </p>
         <KeyTable
           rows={[
             ["m (memory cost)", "65536 KiB (64 MiB)"],
@@ -96,6 +102,14 @@ export default function SecurityBaselinePage() {
             [
               "SameSite / Secure",
               "Default Lax and true. SameSite=None requires Secure.",
+            ],
+            [
+              "Cookie prefix validation",
+              "Startup rejects __Host- unless cookie_secure is true, cookie_path is /, and no cookie_domain is set, and rejects __Secure- unless cookie_secure is true (case-insensitive per RFC 6265bis).",
+            ],
+            [
+              "Multi-header resolution",
+              "Session cookies are resolved across all Cookie header fields and fail closed on conflicting duplicates, stopping at the second distinct value.",
             ],
             [
               "Session HttpOnly",
@@ -287,6 +301,16 @@ export default function SecurityBaselinePage() {
           </Link>
           .
         </p>
+        <Callout variant="security" title="Facebook OAuth trust boundary">
+          Facebook logins trust the Facebook identity, never its email: a first
+          login creates an unverified local account, email collisions never
+          auto-link, and concurrent first logins for the same identity converge
+          on one linked account. Proving the mailbox via email verification or
+          password reset on a previously unverified account unlinks Facebook
+          identities linked while it was unverified and revokes the
+          account&apos;s sessions; Facebook identities linked after verification
+          are kept.
+        </Callout>
       </Section>
     </div>
   );

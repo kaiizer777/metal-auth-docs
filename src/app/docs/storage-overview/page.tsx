@@ -153,9 +153,18 @@ export default function StorageOverviewPage() {
         />
         <p>
           Guarded mutations run inside transactions. Postgres and MySQL take
-          row or advisory locks; Mongo uses <code>$inc</code> version fences
-          with bounded write-conflict retries (three attempts total: one try
-          plus two retries, 50 ms then 100 ms backoff).
+          row or advisory locks and retry transient deadlocks and serialization
+          failures by structured database error code; Mongo uses{" "}
+          <code>$inc</code> version fences with bounded write-conflict retries
+          (three attempts total: one try plus two retries, 50 ms then 100 ms
+          backoff).
+        </p>
+        <p>
+          <code>POST /auth/verify/resend</code> and password reset token
+          rotation require a transactional store. On non-transactional stores,
+          resend returns success without issuing a verification link, and
+          password reset requests skip dummy reset outbox writes and return
+          success without issuing a token or sending email.
         </p>
         <p>
           <code>OAuthStateManager::new(cfg, cookie_secure, store)</code> takes
@@ -187,6 +196,11 @@ export default function StorageOverviewPage() {
           migration tree is forward-only—there are no down migrations or
           rollback tooling. Concurrent instances serialize through PostgreSQL
           advisory locks or MySQL <code>GET_LOCK</code>.
+        </p>
+        <p>
+          Both SQL backends index <code>verification_tokens.expires_at</code>{" "}
+          and <code>password_reset_tokens.expires_at</code> so periodic token
+          reapers seek instead of scanning the tables.
         </p>
         <p>
           If you construct <code>PostgresStore::new(pool)</code> or{" "}
