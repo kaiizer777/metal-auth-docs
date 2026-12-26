@@ -72,6 +72,13 @@ export default function MysqlPage() {
           <code>expires_at</code> DATETIME(6) NOT NULL, index{" "}
           <code>idx_consumed_oauth_states_expires_at</code>).
         </p>
+        <p>
+          MySQL also indexes <code>verification_tokens.expires_at</code> and{" "}
+          <code>password_reset_tokens.expires_at</code> so periodic token
+          reapers seek instead of scanning the tables. Transactions retry
+          transient deadlocks and serialization failures by structured database
+          error code, and MySQL flows apply NFC email normalization.
+        </p>
       </Section>
     </div>
   );
