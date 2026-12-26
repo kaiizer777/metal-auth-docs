@@ -159,7 +159,7 @@ export default function EndpointsOauthTotpPage() {
             [
               "POST",
               "/auth/oauth/:provider/link",
-              "Complete linking an OAuth provider (LinkRequest).",
+              "Complete linking an OAuth provider (LinkRequest). Rejects malformed, non-JSON, or oversized bodies with VALIDATION_ERROR (413 and \"Request body too large\" for oversized bodies), and reports unsupported providers as 404 even when the body is invalid. link_account_op accepts Result<LinkRequest, JsonBodyError>.",
             ],
             [
               "POST",
@@ -168,6 +168,24 @@ export default function EndpointsOauthTotpPage() {
             ],
           ]}
         />
+        <Callout variant="warning" title="Session cookie conflicts on callback">
+          <p>
+            Cookie-session OAuth callbacks report a session error and keep the
+            OAuth state cookie for retry when session cookies conflict.
+            Bearer-session callbacks do not resolve session cookies.
+          </p>
+        </Callout>
+        <Callout variant="security" title="Facebook OAuth trust rules">
+          <p>
+            Facebook logins trust the Facebook identity, never its email: a
+            first login creates an unverified local account, email collisions
+            never auto-link, and concurrent first logins converge on one linked
+            account. Proving the mailbox via email verification or password
+            reset on a previously unverified account unlinks Facebook identities
+            linked while unverified and revokes sessions; Facebook linked after
+            verification is kept.
+          </p>
+        </Callout>
         <JsonDrawer
           title="OAuthSuccessResponse"
           status={200}
@@ -311,7 +329,11 @@ export default function EndpointsOauthTotpPage() {
       <Section title="Rust routing">
         <p>
           <code>totp_routes</code> builds the protected and public TOTP routers;
-          the auth router merges them and is nested at <code>/auth</code>.
+          the auth router merges them and is nested at <code>/auth</code>. Auth
+          routers that do not mount the TOTP verification routes refuse a
+          TOTP-enabled password login with a server error instead of minting a
+          challenge token they cannot redeem; <code>create_router</code>{" "}
+          continues to issue and redeem challenges.
         </p>
         <Code code={TOTP_ROUTER_RUST} lang="rust" />
       </Section>

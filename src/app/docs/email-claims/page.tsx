@@ -132,6 +132,8 @@ export default function EmailClaimsPage() {
           construct the tokenized links included in{" "}
           <code>VerificationEmailPayload</code> and{" "}
           <code>PasswordResetEmailPayload</code> from <code>BASE_URL</code>.
+          The configured base URL is propagated to injected email dispatchers so
+          verification and password reset links stay absolute.
         </p>
         <Code code={URL_BUILDERS} lang="rust" />
         <Callout variant="info" title="Links, not API routes">
@@ -174,20 +176,28 @@ export default function EmailClaimsPage() {
       </Section>
       <Section title="Consuming tokens over HTTP">
         <Code code={VERIFY_RESET_CURL} lang="bash" />
+        <Callout variant="warning" title="Email sender requirement">
+          <p>
+            Construction rejects configurations that require email verification
+            without an email sender. Without a sender, the outbox worker logs
+            once at startup that it is maintenance-only.
+          </p>
+        </Callout>
         <Callout title="Anti-enumeration">
           <p>
             <code>POST /auth/password/reset-request</code> always returns a
             generic success response regardless of whether the email exists.{" "}
             <code>POST /auth/verify</code> is not uniform: an unknown or already
             used token returns <code>INVALID_TOKEN</code>, while an expired one
-            returns <code>TOKEN_EXPIRED</code>.
+            returns <code>TOKEN_EXPIRED</code>. Redeeming a password reset link
+            also marks the account&apos;s email verified.
           </p>
         </Callout>
       </Section>
       <Section title="React claim flow">
         <p>
-          The token comes from the email link. There is no resend-verification
-          endpoint. Use the real routes only: <code>POST /auth/verify</code>,{" "}
+          The token comes from the email link. Use the real routes:{" "}
+          <code>POST /auth/verify</code>, <code>POST /auth/verify/resend</code>,{" "}
           <code>POST /auth/password/reset-request</code>, and{" "}
           <code>POST /auth/password/reset</code>.
         </p>
