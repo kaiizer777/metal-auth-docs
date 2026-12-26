@@ -480,6 +480,15 @@ export default function SessionsPage() {
           <code>SESSION_COOKIE_SECURE</code>,{" "}
           <code>SESSION_COOKIE_DOMAIN</code>).
         </p>
+        <p>
+          Session cookies are resolved across all <code>Cookie</code> header
+          fields and fail closed when values conflict, stopping at the second
+          distinct value. Use the public <code>CookieResolution</code> and{" "}
+          <code>resolve_cookie</code> APIs to distinguish an absent session
+          cookie from conflicting duplicates; <code>read_session_cookie</code>{" "}
+          remains a lossy wrapper returning <code>None</code> for both and must
+          not be used where conflicts must fail closed.
+        </p>
         <Code code={SESSION_COOKIE_HELPERS_RS} lang="rust" />
       </Section>
       <Section title="Session lifecycle">
@@ -521,6 +530,25 @@ export default function SessionsPage() {
             ["POST or DELETE with cookies", "Both the csrf_token cookie and the X-CSRF-Token header must equal the session's stored token. Missing returns CSRF_TOKEN_MISSING; mismatch returns CSRF_TOKEN_INVALID."],
           ]}
         />
+        <Callout title="Logout conflict matrix and multi-session revocation" variant="warning">
+          <p>
+            On a CSRF-protected route, conflicting session cookies return{" "}
+            <code>403</code> unless the request already carries an authenticated
+            session and its matching CSRF pair, in which case logout returns{" "}
+            <code>401</code> without a bearer token or <code>204</code> clearing
+            cookies. On a route without CSRF protection, logout returns{" "}
+            <code>401</code> without a bearer token or <code>204</code> clearing
+            cookies. A conflicting cookie is never treated as a successful
+            logout by itself.
+          </p>
+          <p>
+            Logout revokes every distinct session presented (session cookie
+            values or bearer token, up to 8 distinct values). Presenting more
+            than 8 distinct values, or 2 distinct session cookie values without
+            a bearer token, is rejected with <code>SessionInvalid</code> before
+            any revocation.
+          </p>
+        </Callout>
         <Callout title="Transport binding (no cross-transport reads)" variant="security">
           <p>
             A session is bound to its creation transport (<code>cookie</code> or{" "}
