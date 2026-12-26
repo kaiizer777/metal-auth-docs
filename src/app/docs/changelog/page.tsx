@@ -19,8 +19,225 @@ export default function Changelog() {
       <PageHeader
         kicker="Get Started"
         title="Changelog"
-        lede="Release notes and upgrade guidance for metal-auth. The latest release is v0.2.0 (2026-12-19), which upgrades jsonwebtoken to 10, unifies tower-http on 0.6, exposes MIN_CONNECTIONS, makes RateLimiter constructors fallible, and tightens internal constructor visibility."
+        lede="Release notes and upgrade guidance for metal-auth. The latest release is v0.3.0 (2026-12-26), which tightens cookie collision and prefix validation, fails closed on conflicting session cookies, validates OAuth account-link bodies, adds POST /auth/verify/resend, and ships 14 auth, storage, and token fixes."
       />
+
+      <Section title="v0.3.0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={META_BADGE_CLASS}>2026-12-26</span>
+          <a
+            href="https://github.com/kaiizer777/metal-auth/releases/tag/v0.3.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={META_LINK_CLASS}
+          >
+            GitHub Release v0.3.0
+          </a>
+          <a
+            href="https://crates.io/crates/metal-auth/0.3.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={META_LINK_CLASS}
+          >
+            crates.io 0.3.0
+          </a>
+        </div>
+        <p>
+          <code>v0.3.0</code> tightens cookie collision and RFC 6265bis prefix
+          validation at startup, fails closed on conflicting session cookies
+          with the new public <code>CookieResolution</code> and{" "}
+          <code>resolve_cookie</code> helpers, rejects malformed or oversized
+          OAuth account-link bodies, adds <code>POST /auth/verify/resend</code>,
+          and includes 14 fixes across password rehashing, TOTP routing,
+          Facebook OAuth, logout revocation, NFC normalization, and SQL token
+          indexing and retries.
+        </p>
+        <Callout variant="warning" title="Read the breaking changes first">
+          <p>
+            Before bumping your pin to <code>metal-auth = &quot;0.3.0&quot;</code>
+            , review the{" "}
+            <a href="#v0-3-0-breaking-changes" className={LINK_CLASS}>
+              breaking changes
+            </a>{" "}
+            and the{" "}
+            <a href="#upgrading-from-v0-2-0" className={LINK_CLASS}>
+              upgrade checklist
+            </a>{" "}
+            below. Cookie configuration validation,{" "}
+            <code>link_account_op</code> signatures, and conflicting session
+            cookie handling changed in <code>v0.3.0</code>.
+          </p>
+        </Callout>
+      </Section>
+
+      <Section title="v0.3.0 breaking changes">
+        <p>
+          Each item below names the changed surface, why it changed, and the
+          replacement to adopt when upgrading from <code>0.2.0</code>.
+        </p>
+
+        <h3 className={SUBHEADING_CLASS}>
+          1. Cookie collision startup rejection and fail-closed session cookie resolution
+        </h3>
+        <p>
+          Startup now rejects an <code>OAUTH_STATE_COOKIE_NAME</code> that
+          collides with the session, CSRF, or TOTP challenge cookie name, so a
+          configuration that previously booted with a colliding name fails to
+          start.
+        </p>
+        <p>
+          Session cookies are now resolved across all <code>Cookie</code> header
+          fields and fail closed when values conflict: resolution stops at the
+          second distinct value, cookie-session OAuth callbacks report a session
+          error and keep the OAuth state cookie for a retry (bearer-session
+          callbacks do not resolve session cookies), and the public session
+          cookie reader no longer returns a value for conflicting duplicates. On
+          a CSRF-protected route, logout returns <code>403</code> unless the
+          request already carries an authenticated session and its matching CSRF
+          pair; when it does, logout returns <code>401</code> without a bearer
+          token, or <code>204</code> and clears the cookies. On a route without
+          CSRF protection, logout returns <code>401</code> without a bearer token,
+          or <code>204</code> and clears the cookies. A conflicting cookie is
+          never treated as a successful logout by itself.
+        </p>
+        <p>
+          <code>CookieResolution</code> and <code>resolve_cookie</code> are now
+          public, so embedders can tell an absent session cookie apart from
+          conflicting duplicates. <code>read_session_cookie</code> remains as a
+          lossy wrapper that returns <code>None</code> for both and must not be
+          used where a conflict has to fail closed.
+        </p>
+
+        <h3 className={SUBHEADING_CLASS}>
+          2. OAuth account-link body validation and link_account_op signature
+        </h3>
+        <p>
+          The OAuth account-link endpoint now rejects malformed, non-JSON, or
+          oversized request bodies with the standard JSON error response (
+          <code>VALIDATION_ERROR</code>, with status <code>413</code> and{" "}
+          <code>&quot;Request body too large&quot;</code> for oversized bodies),
+          and reports an unsupported provider as <code>404</code> even when the
+          body is also invalid. <code>link_account_op</code> now accepts{" "}
+          <code>Result&lt;LinkRequest, JsonBodyError&gt;</code> for the request
+          body.
+        </p>
+
+        <h3 className={SUBHEADING_CLASS}>
+          3. Case-insensitive __Host- and __Secure- cookie prefix validation
+        </h3>
+        <p>
+          Startup now rejects <code>__Host-</code> session cookie names unless{" "}
+          <code>cookie_secure</code> is true, <code>cookie_path</code> is{" "}
+          <code>/</code>, and no <code>cookie_domain</code> is set, and rejects{" "}
+          <code>__Secure-</code> names unless <code>cookie_secure</code> is
+          true, instead of emitting cookies that browsers silently drop. Session
+          cookie prefix recognition is case-insensitive per RFC 6265bis, so
+          names matching <code>__Host-</code> or <code>__Secure-</code> in
+          non-canonical casing are rejected at startup rather than behaving
+          differently across browsers.
+        </p>
+      </Section>
+
+      <Section title="v0.3.0 added">
+        <p>
+          Added a verification email resend endpoint (
+          <code>POST /auth/verify/resend</code>) that reissues a single live
+          verification link without revealing whether the address is registered.
+          Resend requires a transactional store; on a non-transactional store it
+          returns success without issuing a verification link (the service
+          rejects the non-transactional operation and suppresses that error).
+        </p>
+      </Section>
+
+      <Section title="v0.3.0 fixed">
+        <KeyTable
+          rows={[
+            [
+              "Argon2 password rehashing",
+              "Rehashes stored password hashes on successful login when created with older Argon2 parameters so verification cost converges. A concurrent password change wins over the rehash and the login fails instead of issuing a session for a superseded password.",
+            ],
+            [
+              "TOTP router guard",
+              "Auth routers that do not mount the TOTP verification routes now refuse a TOTP-enabled password login with a server error instead of minting a challenge token that router cannot redeem. create_router continues to issue and redeem challenges.",
+            ],
+            [
+              "Facebook OAuth email trust",
+              "Facebook logins trust the Facebook identity but never its email: first login creates an unverified local account, email collisions never auto-link, and concurrent first logins converge on one linked account. Proving the mailbox through email verification or password reset on a previously unverified account unlinks Facebook identities linked while unverified and revokes sessions, while Facebook linked after verification is kept.",
+            ],
+            [
+              "Email dispatcher base URL",
+              "Propagates the configured base URL to injected email dispatchers so verification and password reset links stay absolute when a caller supplies its own dispatcher.",
+            ],
+            [
+              "Login credential guarantee",
+              "Login never returns success without a credential: the bare auth router now carries a session service so password logins complete, and a login that cannot deliver a cookie, bearer token, or 2FA challenge fails instead of answering 200.",
+            ],
+            [
+              "Multi-session logout revocation",
+              "Logout now revokes every distinct session presented in the request, whether as session cookie values or a bearer token, up to eight distinct values. Requests presenting more than eight distinct session values, or two distinct session cookie values without a bearer token, are rejected with SessionInvalid before any revocation.",
+            ],
+            [
+              "NFC email normalization (MySQL, Mongo, Microsoft)",
+              "Applies NFC email normalization in MySQL, Mongo, and Microsoft OAuth flows.",
+            ],
+            [
+              "Password reset verifies email",
+              "Redeeming a password reset link now marks the account's email verified since the link was delivered to the mailbox, unblocking accounts whose verification link was lost or expired.",
+            ],
+            [
+              "Password reset failure neutralization",
+              "Neutralizes transaction storage failures during password reset requests so responses do not leak account existence or internal errors; initial account lookup failures still propagate.",
+            ],
+            [
+              "Postgres OAuth link_account NFC",
+              "Applies NFC email normalization in Postgres OAuth link_account.",
+            ],
+            [
+              "Password reset transaction requirement",
+              "Requires transaction support before rotating password reset tokens and skips dummy reset outbox writes on non-transactional stores, so reset requests on non-transactional stores return success without issuing a token or sending an email.",
+            ],
+            [
+              "Structured SQL deadlock/serialization retries",
+              "Transactions now retry transient PostgreSQL and MySQL deadlocks and serialization failures by structured database error code, so a racing verification resend and token redemption no longer surfaces a database error.",
+            ],
+            [
+              "Token expires_at indexes",
+              "Indexes verification_tokens.expires_at and password_reset_tokens.expires_at so periodic token reapers seek instead of scanning tables on both SQL backends.",
+            ],
+            [
+              "Email sender startup check",
+              "Rejects construction when email verification is required but no email sender is configured, instead of silently stranding verification and reset mail. The outbox worker also states once at startup that it is maintenance-only without a sender.",
+            ],
+          ]}
+        />
+      </Section>
+
+      <Section title="Upgrading from v0.2.0">
+        <KeyTable
+          rows={[
+            [
+              "1. Bump Cargo.toml",
+              "Set metal-auth = \"0.3.0\" (see Installation).",
+            ],
+            [
+              "2. Check cookie config",
+              "Ensure OAUTH_STATE_COOKIE_NAME does not collide with session, CSRF, or TOTP challenge cookie names. Verify __Host- (secure, path /, no domain) and __Secure- (secure) constraints, including non-canonical casing.",
+            ],
+            [
+              "3. Audit session cookie readers",
+              "Replace read_session_cookie with resolve_cookie and handle CookieResolution wherever conflicting duplicate cookies must fail closed.",
+            ],
+            [
+              "4. Update link_account_op callers",
+              "Pass Result<LinkRequest, JsonBodyError> for the request body and handle VALIDATION_ERROR / 413 for malformed or oversized bodies and 404 for unsupported providers.",
+            ],
+            [
+              "5. Configure email sender when required",
+              "If email verification is required, supply an email sender at startup or construction will be rejected.",
+            ],
+          ]}
+        />
+      </Section>
 
       <Section title="v0.2.0">
         <div className="flex flex-wrap items-center gap-2">
