@@ -262,7 +262,7 @@ export function SiteSearch({
           aria-hidden="true"
           viewBox="0 0 16 16"
           fill="none"
-          className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500 transition-colors group-focus-within:text-orange-400"
+          className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500 transition-colors group-focus-within:text-orange-400 light:group-focus-within:text-orange-600"
         >
           <circle
             cx="7"
@@ -301,7 +301,7 @@ export function SiteSearch({
           aria-activedescendant={activeDescendant}
           aria-label="Search documentation"
           placeholder="Search docs, endpoints, errors…"
-          className="w-full rounded-md border border-white/[0.12] bg-zinc-900/75 py-1.5 pl-8 pr-14 text-[13px] text-zinc-200 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.03)] transition-colors placeholder:text-zinc-500 hover:border-white/[0.2] focus:border-white/30 focus:bg-zinc-900/95 focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55),0_0_0_2px_rgba(255,255,255,0.10)] focus:outline-none focus-visible:outline-none max-md:min-h-[40px]"
+          className="w-full rounded-md border border-white/[0.12] bg-zinc-900/75 py-1.5 pl-8 pr-14 text-[13px] text-zinc-200 shadow-[inset_0_1px_2px_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.03)] transition-colors placeholder:text-zinc-500 hover:border-white/[0.2] focus:border-white/30 focus:bg-zinc-900/95 focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.55),0_0_0_2px_rgba(255,255,255,0.10)] focus:outline-none focus-visible:outline-none max-md:min-h-[40px] light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-900 light:shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] light:placeholder:text-zinc-500 light:hover:border-zinc-400 light:focus:border-orange-500/60 light:focus:bg-[#f0ece4] light:focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.06),0_0_0_2px_rgba(194,89,26,0.15)]"
         />
         {hasQuery ? (
           <button
@@ -313,7 +313,7 @@ export function SiteSearch({
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 active:translate-y-px"
+            className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 active:translate-y-px light:text-zinc-500 light:hover:bg-zinc-100 light:hover:text-zinc-900"
           >
             Clear
           </button>
@@ -322,7 +322,7 @@ export function SiteSearch({
             aria-hidden="true"
             className="pointer-events-none absolute right-2 hidden items-center gap-1 sm:flex"
           >
-            <kbd className="rounded border border-white/[0.12] border-b-white/[0.05] bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 shadow-[0_1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <kbd className="rounded border border-white/[0.12] border-b-white/[0.05] bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-400 shadow-[0_1px_0_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-zinc-300 light:bg-zinc-100 light:text-zinc-600 light:shadow-[0_1px_0_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
               ⌘K
             </kbd>
           </span>
@@ -338,7 +338,7 @@ export function SiteSearch({
       </div>
 
       {isOpen && (
-        <div className="z-30 overflow-hidden rounded-lg border border-white/[0.11] border-t-white/[0.18] bg-[#0a0a0c]/95 opacity-100 shadow-[0_16px_40px_rgba(0,0,0,0.75),0_2px_6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md max-sm:fixed max-sm:inset-x-4 max-sm:top-16 sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:w-full">
+        <div className="z-30 overflow-hidden rounded-lg border border-white/[0.11] border-t-white/[0.18] bg-[#0a0a0c]/95 opacity-100 shadow-[0_16px_40px_rgba(0,0,0,0.75),0_2px_6px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md max-sm:fixed max-sm:inset-x-4 max-sm:top-16 sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:w-full light:border-zinc-200 light:bg-[#eae6de]/95 light:shadow-[0_16px_40px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.06)]">
           <ul
             id={listboxId}
             role="listbox"
@@ -348,7 +348,7 @@ export function SiteSearch({
             {!hasQuery && (
               <li
                 role="presentation"
-                className="px-2.5 pb-1 pt-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500"
+                className="px-2.5 pb-1 pt-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-500 light:text-zinc-600"
               >
                 Quick jump
               </li>
@@ -358,14 +358,14 @@ export function SiteSearch({
               <>
                 <li
                   role="presentation"
-                  className="px-3 py-3 text-sm text-zinc-400"
+                  className="px-3 py-3 text-sm text-zinc-400 light:text-zinc-600"
                 >
                   No matches for{" "}
-                  <span className="font-medium text-zinc-200">
+                  <span className="font-medium text-zinc-200 light:text-zinc-900">
                     “{trimmed}”
                   </span>
                   .
-                  <span className="mt-1 block text-xs text-zinc-500">
+                  <span className="mt-1 block text-xs text-zinc-500 light:text-zinc-600">
                     Try another keyword or jump to a core guide:
                   </span>
                 </li>
@@ -388,14 +388,14 @@ export function SiteSearch({
                         }}
                         className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm transition-colors active:translate-y-px ${
                           selected
-                            ? "border-white/[0.12] border-t-white/[0.18] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]"
-                            : "border-transparent text-zinc-300 hover:border-white/[0.06] hover:bg-white/[0.04]"
+                            ? "border-white/[0.12] border-t-white/[0.18] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-zinc-200 light:bg-zinc-100 light:text-zinc-900 light:shadow-none"
+                            : "border-transparent text-zinc-300 hover:border-white/[0.06] hover:bg-white/[0.04] light:text-zinc-700 light:hover:border-zinc-200 light:hover:bg-zinc-50"
                         }`}
                       >
                         <span className="truncate font-medium">
                           {item.label}
                         </span>
-                        <span className="shrink-0 rounded border border-white/8 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                        <span className="shrink-0 rounded border border-white/8 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 light:border-zinc-200 light:bg-zinc-100 light:text-zinc-600">
                           {item.section}
                         </span>
                       </Link>
@@ -428,34 +428,34 @@ export function SiteSearch({
                       }}
                       className={`block rounded-md border px-3 py-2 text-sm transition-colors active:translate-y-px ${
                         selected
-                          ? "border-white/[0.12] border-t-white/[0.18] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)]"
-                          : "border-transparent text-zinc-300 hover:border-white/[0.06] hover:bg-white/[0.04]"
+                          ? "border-white/[0.12] border-t-white/[0.18] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-zinc-200 light:bg-zinc-100 light:text-zinc-900 light:shadow-none"
+                          : "border-transparent text-zinc-300 hover:border-white/[0.06] hover:bg-white/[0.04] light:text-zinc-700 light:hover:border-zinc-200 light:hover:bg-zinc-50"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate font-medium text-zinc-100">
+                        <span className="min-w-0 truncate font-medium text-zinc-100 light:text-zinc-900">
                           <HighlightedText
                             text={item.label}
                             ranges={labelMatches}
-                            highlightClassName="font-semibold text-white underline decoration-white/35 underline-offset-2"
+                            highlightClassName="font-semibold text-white underline decoration-white/35 underline-offset-2 light:text-orange-700 light:decoration-orange-500/50"
                           />
                         </span>
                         <span
                           className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
                             selected
-                              ? "border-white/[0.16] bg-white/[0.09] text-zinc-200"
-                              : "border-white/8 bg-white/[0.04] text-zinc-400"
+                              ? "border-white/[0.16] bg-white/[0.09] text-zinc-200 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-800"
+                              : "border-white/8 bg-white/[0.04] text-zinc-400 light:border-zinc-200 light:bg-zinc-100 light:text-zinc-600"
                           }`}
                         >
                           {badgeText}
                         </span>
                       </div>
                       {item.blurb !== undefined && (
-                        <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-zinc-400">
+                        <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-zinc-400 light:text-zinc-600">
                           <HighlightedText
                             text={item.blurb}
                             ranges={blurbMatches}
-                            highlightClassName="font-medium text-zinc-200 underline decoration-white/35 underline-offset-2"
+                            highlightClassName="font-medium text-zinc-200 underline decoration-white/35 underline-offset-2 light:text-zinc-900 light:decoration-orange-500/50"
                           />
                         </span>
                       )}
@@ -465,28 +465,28 @@ export function SiteSearch({
               })}
           </ul>
 
-          <div className="flex items-center justify-between border-t border-white/8 bg-[#060607]/90 px-3 py-1.5 text-[11px] text-zinc-500">
+          <div className="flex items-center justify-between border-t border-white/8 bg-[#060607]/90 px-3 py-1.5 text-[11px] text-zinc-500 light:border-zinc-200 light:bg-zinc-50 light:text-zinc-600">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400">
+                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600">
                   ↑↓
                 </kbd>
                 <span>navigate</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400">
+                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600">
                   ↵
                 </kbd>
                 <span>open</span>
               </span>
               <span className="hidden items-center gap-1 sm:inline-flex">
-                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400">
+                <kbd className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 font-mono text-[10px] leading-none text-zinc-400 light:border-zinc-300 light:bg-[#eae6de] light:text-zinc-600">
                   esc
                 </kbd>
                 <span>close</span>
               </span>
             </div>
-            <span className="font-mono text-[10px] text-zinc-500">
+            <span className="font-mono text-[10px] text-zinc-500 light:text-zinc-600">
               {hasQuery
                 ? `${searchResults.length} ${searchResults.length === 1 ? "hit" : "hits"}`
                 : "Quick jump"}
@@ -582,9 +582,9 @@ function NavIcon({ id, className = "h-4 w-4 shrink-0" }: { id?: NavIconId; class
       return (
         <svg {...props}>
           <path d="M3 4.5h10M3 8h10M3 11.5h10" />
-          <circle cx="6" cy="4.5" r="1.25" fill="#09090b" />
-          <circle cx="10.5" cy="8" r="1.25" fill="#09090b" />
-          <circle cx="5.5" cy="11.5" r="1.25" fill="#09090b" />
+          <circle cx="6" cy="4.5" r="1.25" fill="#09090b" className="light:fill-[#fafafa]" />
+          <circle cx="10.5" cy="8" r="1.25" fill="#09090b" className="light:fill-[#fafafa]" />
+          <circle cx="5.5" cy="11.5" r="1.25" fill="#09090b" className="light:fill-[#fafafa]" />
         </svg>
       );
     case "git-branch":
@@ -712,9 +712,9 @@ export function BrandLogo({ onClick }: { onClick?: () => void }) {
     <Link
       href="/docs/getting-started"
       onClick={onClick}
-      className="group flex shrink-0 items-center gap-2.5 rounded-md py-1 pr-1.5 transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 max-md:gap-1.5 max-md:pr-1"
+      className="group flex shrink-0 items-center gap-2.5 rounded-md py-1 pr-1.5 transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 max-md:gap-1.5 max-md:pr-1 light:focus-visible:ring-zinc-900/30"
     >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-orange-400/25 border-t-orange-300/40 bg-gradient-to-b from-orange-500/15 to-orange-500/5 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors group-hover:border-orange-400/40 group-hover:from-orange-500/20 group-hover:to-orange-500/10">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-orange-400/25 border-t-orange-300/40 bg-gradient-to-b from-orange-500/15 to-orange-500/5 text-orange-300 shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors group-hover:border-orange-400/40 group-hover:from-orange-500/20 group-hover:to-orange-500/10 light:border-orange-600/25 light:bg-orange-500/10 light:text-orange-700 light:shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
@@ -729,9 +729,9 @@ export function BrandLogo({ onClick }: { onClick?: () => void }) {
           <path d="M6.25 8.1 7.5 9.35l2.5-2.6" />
         </svg>
       </span>
-      <span className="flex items-center gap-2 text-sm font-semibold leading-none tracking-tight text-zinc-100">
+      <span className="flex items-center gap-2 text-sm font-semibold leading-none tracking-tight text-zinc-100 light:text-zinc-900">
         <span>Metal-Auth</span>
-        <span className="shrink-0 rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400 transition-colors group-hover:border-white/[0.14] group-hover:text-zinc-200">
+        <span className="shrink-0 rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400 transition-colors group-hover:border-white/[0.14] group-hover:text-zinc-200 light:border-zinc-300 light:bg-zinc-100 light:text-zinc-600 light:group-hover:border-zinc-400 light:group-hover:text-zinc-900">
           Docs
         </span>
       </span>
@@ -757,6 +757,7 @@ function SidebarNav({
   // Sync URL hash on mount, hashchange, popstate, and route transitions.
   useEffect(() => {
     setSessionRouteOverrides({});
+    setClickedKey(null);
     const syncHash = () => setCurrentHash(window.location.hash || "");
     syncHash();
     window.addEventListener("hashchange", syncHash);
@@ -798,8 +799,8 @@ function SidebarNav({
   }
 
   return (
-    <div className="flex h-full flex-col bg-[var(--bg-base)] text-zinc-100">
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] bg-gradient-to-b from-white/[0.02] to-transparent px-4 lg:pl-9">
+    <div className="flex h-full flex-col bg-[var(--bg-base)] text-zinc-100 light:text-zinc-900">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] bg-gradient-to-b from-white/[0.02] to-transparent px-4 lg:pl-9 light:border-zinc-200 light:bg-none">
         <BrandLogo onClick={onNavigate} />
         {searchSlot}
         {headerAction}
@@ -821,10 +822,10 @@ function SidebarNav({
                   type="button"
                   onClick={() => toggleSection(section.title, isOpen)}
                   aria-expanded={isOpen}
-                  className={`group relative flex w-full items-center justify-between gap-2 rounded-md border border-white/[0.10] bg-gradient-to-b from-white/[0.10] to-white/[0.06] px-2.5 py-1.5 text-left text-[13px] font-medium tracking-tight shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 max-md:min-h-[40px] ${
+                  className={`group relative flex w-full items-center justify-between gap-2 rounded-md border border-white/[0.10] bg-gradient-to-b from-white/[0.10] to-white/[0.06] px-2.5 py-1.5 text-left text-[13px] font-medium tracking-tight shadow-[0_1px_2px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.10)] transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 max-md:min-h-[40px] light:border-zinc-200 light:from-[#eae6de] light:to-[#e5e0d7] light:shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] ${
                     isRouteActive
-                      ? "text-white"
-                      : "text-zinc-200 hover:border-white/[0.14] hover:text-white"
+                      ? "text-white light:border-zinc-300 light:text-zinc-950"
+                      : "text-zinc-200 hover:border-white/[0.14] hover:text-white light:text-zinc-700 light:hover:border-zinc-300 light:hover:text-zinc-950"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -832,8 +833,8 @@ function SidebarNav({
                       id={section.icon}
                       className={`h-4 w-4 shrink-0 transition-colors ${
                         isRouteActive
-                          ? "text-zinc-100"
-                          : "text-zinc-400 group-hover:text-zinc-200"
+                          ? "text-zinc-100 light:text-zinc-900"
+                          : "text-zinc-400 group-hover:text-zinc-200 light:text-zinc-500 light:group-hover:text-zinc-800"
                       }`}
                     />
                     <span className="truncate">{section.title}</span>
@@ -844,7 +845,7 @@ function SidebarNav({
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.5"
-                    className={`sidebar-chevron h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform duration-150 group-hover:text-zinc-300 ${
+                    className={`sidebar-chevron h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform duration-150 group-hover:text-zinc-300 light:text-zinc-400 light:group-hover:text-zinc-700 ${
                       isOpen ? "rotate-90" : ""
                     }`}
                   >
@@ -856,7 +857,9 @@ function SidebarNav({
                   <div className="sidebar-accordion-inner">
                     <ul
                       className={`my-1.5 ml-[1.125rem] mr-1.5 space-y-0.5 border-l pl-2.5 transition-colors ${
-                        isRouteActive ? "border-white/[0.14]" : "border-white/[0.08]"
+                        isRouteActive
+                          ? "border-white/[0.14] light:border-zinc-300"
+                          : "border-white/[0.08] light:border-zinc-200"
                       }`}
                     >
                       {section.links.map((link) => {
@@ -877,18 +880,18 @@ function SidebarNav({
                                 }
                                 onNavigate?.();
                               }}
-                              className={`group/item relative flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[13px] transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 max-md:min-h-[40px] ${
+                              className={`group/item relative flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[13px] transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 max-md:min-h-[40px] light:focus-visible:ring-zinc-900/30 ${
                                 active
-                                  ? "border-white/[0.08] bg-gradient-to-b from-white/[0.07] to-white/[0.03] text-white shadow-[0_1px_2px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-white/[0.06] before:absolute before:-left-[11px] before:bottom-1.5 before:top-1.5 before:w-0.5 before:rounded-full before:bg-zinc-100"
-                                  : "border-transparent text-zinc-400 hover:border-white/[0.07] hover:bg-white/[0.04] hover:text-zinc-100"
+                                  ? "border-white/[0.08] bg-gradient-to-b from-white/[0.07] to-white/[0.03] text-white shadow-[0_1px_2px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-white/[0.06] before:absolute before:-left-[11px] before:bottom-1.5 before:top-1.5 before:w-0.5 before:rounded-full before:bg-zinc-100 light:border-zinc-200 light:from-[#eae6de] light:to-[#e5e0d7] light:text-zinc-950 light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:before:bg-orange-600"
+                                  : "border-transparent text-zinc-400 hover:border-white/[0.07] hover:bg-white/[0.04] hover:text-zinc-100 light:text-zinc-600 light:hover:border-zinc-200 light:hover:bg-zinc-100/80 light:hover:text-zinc-950"
                               }`}
                             >
                               <NavIcon
                                 id={link.icon}
                                 className={`h-3.5 w-3.5 shrink-0 transition-colors ${
                                   active
-                                    ? "text-zinc-100"
-                                    : "text-zinc-400 group-hover/item:text-zinc-200"
+                                    ? "text-zinc-100 light:text-orange-600"
+                                    : "text-zinc-400 group-hover/item:text-zinc-200 light:text-zinc-500 light:group-hover/item:text-zinc-800"
                                 }`}
                               />
                               <span className="truncate">{link.label}</span>
@@ -900,11 +903,11 @@ function SidebarNav({
                         <li key={`${section.title}::${link.label}`}>
                           <span
                             aria-disabled="true"
-                            className="flex cursor-not-allowed items-center gap-2 rounded-md border border-transparent px-2.5 py-1.5 text-[13px] text-zinc-600 max-md:min-h-[40px]"
+                            className="flex cursor-not-allowed items-center gap-2 rounded-md border border-transparent px-2.5 py-1.5 text-[13px] text-zinc-600 max-md:min-h-[40px] light:text-zinc-400"
                           >
                             <NavIcon
                               id={link.icon}
-                              className="h-3.5 w-3.5 shrink-0 text-zinc-600"
+                              className="h-3.5 w-3.5 shrink-0 text-zinc-600 light:text-zinc-400"
                             />
                             <span className="truncate">{link.label}</span>
                           </span>
@@ -928,7 +931,7 @@ function SidebarNav({
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-[100dvh] w-[14.25rem] shrink-0 overflow-hidden border-r border-white/[0.08] bg-[var(--bg-base)] lg:ml-[max(-6rem,min(0px,calc(48rem_-_50vw)))] lg:block lg:w-[calc(14.25rem_+_min(6rem,max(0px,50vw_-_48rem)))]">
+    <aside className="sticky top-0 hidden h-[100dvh] w-[16rem] shrink-0 overflow-hidden border-r border-white/[0.08] bg-[var(--bg-base)] lg:ml-[max(-6rem,min(0px,calc(48rem_-_50vw)))] lg:block lg:w-[calc(16rem_+_min(6rem,max(0px,50vw_-_48rem)))] light:border-zinc-200">
       <SidebarNav />
     </aside>
   );
@@ -953,7 +956,7 @@ const HEADER_QUICK_LINKS: {
   { href: "/docs/api-core-config", label: "API", prefix: "/docs/api-" },
 ];
 
-const CRATE_VERSION = "0.2.0";
+const CRATE_VERSION = "0.3.0";
 
 function ThemeToggle({ className = "h-8 w-8" }: { className?: string }) {
   const { theme, setTheme } = useDocsUI();
@@ -963,11 +966,13 @@ function ThemeToggle({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(isLight ? "dark" : "light")}
+      onClick={() => {
+        setTheme(theme === "light" ? "dark" : "light");
+      }}
       aria-label={label}
       aria-pressed={isLight}
       title={label}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] light:border-zinc-200 light:bg-[#eae6de] light:text-zinc-600 light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:hover:border-zinc-300 light:hover:bg-zinc-50 light:hover:text-zinc-900 ${className}`}
     >
       <svg
         aria-hidden="true"
@@ -1005,7 +1010,7 @@ export function HeaderActions() {
     <div className="hidden items-center gap-1 lg:flex">
       <nav
         aria-label="Quick navigation"
-        className="flex items-center gap-0.5 rounded-lg border border-white/[0.06] bg-white/[0.02] p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]"
+        className="flex items-center gap-0.5 rounded-lg border border-white/[0.06] bg-white/[0.02] p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] light:border-zinc-200 light:bg-zinc-100/80 light:shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]"
       >
         {HEADER_QUICK_LINKS.map((item) => {
           if (!item.href) {
@@ -1013,7 +1018,7 @@ export function HeaderActions() {
               <span
                 key={item.label}
                 aria-disabled="true"
-                className="cursor-not-allowed rounded-md border border-transparent px-2.5 py-1 text-[13px] font-medium text-zinc-600"
+                className="cursor-not-allowed rounded-md border border-transparent px-2.5 py-1 text-[13px] font-medium text-zinc-600 light:text-zinc-400"
               >
                 {item.label}
               </span>
@@ -1028,10 +1033,10 @@ export function HeaderActions() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`rounded-md border px-2.5 py-1 text-[13px] font-medium transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+              className={`rounded-md border px-2.5 py-1 text-[13px] font-medium transition-colors active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 light:focus-visible:ring-zinc-900/30 ${
                 active
-                  ? "border-white/[0.1] border-t-white/[0.16] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
+                  ? "border-white/[0.1] border-t-white/[0.16] bg-white/[0.08] text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] light:border-zinc-300/80 light:bg-[#eae6de] light:text-zinc-950 light:shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                  : "border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 light:text-zinc-600 light:hover:bg-white/60 light:hover:text-zinc-900"
               }`}
             >
               {item.label}
@@ -1042,11 +1047,11 @@ export function HeaderActions() {
 
       <span
         aria-hidden="true"
-        className="mx-2 h-4 w-px bg-white/[0.08]"
+        className="mx-2 h-4 w-px bg-white/[0.08] light:bg-zinc-200"
       />
 
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200/90" />
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] light:border-zinc-200 light:bg-zinc-100 light:text-zinc-700 light:shadow-none">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-zinc-200/90 light:bg-orange-600" />
         v{CRATE_VERSION}
       </span>
 
@@ -1058,7 +1063,7 @@ export function HeaderActions() {
         rel="noopener noreferrer"
         aria-label="Metal-Auth GitHub repository"
         title="GitHub repository"
-        className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+        className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] border-t-white/[0.13] bg-white/[0.03] text-zinc-400 shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-white/[0.14] hover:bg-white/[0.07] hover:text-zinc-100 active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 light:border-zinc-200 light:bg-[#eae6de] light:text-zinc-600 light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:hover:border-zinc-300 light:hover:bg-zinc-50 light:hover:text-zinc-900"
       >
         <svg
           aria-hidden="true"
@@ -1138,7 +1143,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-docs-drawer"
         aria-label="Open navigation menu"
-        className="inline-flex items-center gap-2 rounded-md border border-white/[0.09] border-t-white/[0.14] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/[0.15] hover:bg-white/[0.07] active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 max-md:min-h-[40px]"
+        className="inline-flex items-center gap-2 rounded-md border border-white/[0.09] border-t-white/[0.14] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/[0.15] hover:bg-white/[0.07] active:translate-y-px active:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 max-md:min-h-[40px] light:border-zinc-200 light:bg-[#eae6de] light:text-zinc-800 light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:hover:border-zinc-300 light:hover:bg-zinc-50"
       >
         <svg
           aria-hidden="true"
@@ -1146,7 +1151,7 @@ export function MobileNav() {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
-          className="h-3.5 w-3.5 text-zinc-400"
+          className="h-3.5 w-3.5 text-zinc-400 light:text-zinc-600"
         >
           <path d="M2.5 4h11M2.5 8h11M2.5 12h11" strokeLinecap="round" />
         </svg>
@@ -1167,7 +1172,7 @@ export function MobileNav() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
           />
-          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/[0.08] bg-[var(--bg-base)] shadow-2xl shadow-black max-md:w-[100vw] max-md:max-w-none">
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-white/[0.08] bg-[var(--bg-base)] shadow-2xl shadow-black max-md:w-[100vw] max-md:max-w-none light:border-zinc-200 light:shadow-black/20">
             <SidebarNav
               onNavigate={() => setOpen(false)}
               searchSlot={
@@ -1181,7 +1186,7 @@ export function MobileNav() {
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label="Close navigation menu"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 max-md:h-10 max-md:w-10 light:border-zinc-200 light:bg-[#eae6de] light:text-zinc-600 light:hover:bg-zinc-100 light:hover:text-zinc-900"
                   >
                     <svg
                       aria-hidden="true"
@@ -1212,18 +1217,18 @@ export function Breadcrumbs() {
   );
   if (!trail) return null;
   return (
-    <nav aria-label="Breadcrumb" className="mb-5 text-xs text-zinc-400">
-      <Link href="/docs/getting-started" className="hover:text-orange-300">
+    <nav aria-label="Breadcrumb" className="mb-5 text-xs text-zinc-400 light:text-zinc-500">
+      <Link href="/docs/getting-started" className="hover:text-orange-300 light:hover:text-orange-700">
         Documentation
       </Link>
-      <span aria-hidden="true" className="mx-1.5 text-zinc-700">
+      <span aria-hidden="true" className="mx-1.5 text-zinc-700 light:text-zinc-300">
         /
       </span>
       <span>{trail[0]}</span>
-      <span aria-hidden="true" className="mx-1.5 text-zinc-700">
+      <span aria-hidden="true" className="mx-1.5 text-zinc-700 light:text-zinc-300">
         /
       </span>
-      <span aria-current="page" className="text-zinc-300">
+      <span aria-current="page" className="text-zinc-300 light:text-zinc-800">
         {trail[1]}
       </span>
     </nav>
@@ -1238,18 +1243,18 @@ export function Pager() {
   return (
     <nav
       aria-label="Page navigation"
-      className="mt-12 flex items-center justify-between gap-4 border-t border-zinc-800/80 pt-6 max-md:gap-2"
+      className="mt-12 flex items-center justify-between gap-4 border-t border-zinc-800/80 pt-6 max-md:gap-2 light:border-zinc-200"
     >
       <div className="min-w-0 flex-1" aria-hidden={prev ? undefined : "true"}>
         {prev && (
           <Link
             href={prev.href}
-            className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
+            className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3 light:border-zinc-200 light:from-[#eae6de] light:to-[#e5e0d7] light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:hover:border-zinc-300"
           >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-600">
+            <span className="block text-[11px] uppercase tracking-wide text-zinc-600 light:text-zinc-500">
               Previous
             </span>
-            <span className="block truncate text-sm font-medium text-zinc-200 group-hover:text-white">
+            <span className="block truncate text-sm font-medium text-zinc-200 group-hover:text-white light:text-zinc-800 light:group-hover:text-zinc-950">
               ← {prev.label}
             </span>
           </Link>
@@ -1262,12 +1267,12 @@ export function Pager() {
         {next && (
           <Link
             href={next.href}
-            className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3"
+            className="group block rounded-lg border border-zinc-800/90 border-t-white/15 border-b-zinc-700/70 bg-gradient-to-b from-zinc-900/90 to-zinc-900/60 px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_4px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/25 hover:border-t-white/35 active:translate-y-px max-md:px-3 light:border-zinc-200 light:from-[#eae6de] light:to-[#e5e0d7] light:shadow-[0_1px_2px_rgba(0,0,0,0.05)] light:hover:border-zinc-300"
           >
-            <span className="block text-[11px] uppercase tracking-wide text-zinc-600">
+            <span className="block text-[11px] uppercase tracking-wide text-zinc-600 light:text-zinc-500">
               Next
             </span>
-            <span className="block truncate text-sm font-medium text-zinc-200 group-hover:text-white">
+            <span className="block truncate text-sm font-medium text-zinc-200 group-hover:text-white light:text-zinc-800 light:group-hover:text-zinc-950">
               {next.label} →
             </span>
           </Link>
@@ -1710,12 +1715,12 @@ function OnThisPageInner({
     >
       <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col py-10 pr-4">
         <div className="mb-4 shrink-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500 light:text-zinc-600">
             On this page
           </p>
           <div
             aria-hidden="true"
-            className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06]"
+            className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-white/[0.06] light:bg-zinc-200"
           >
             <div
               data-toc-progress=""
@@ -1748,7 +1753,7 @@ function OnThisPageInner({
             />
             <ul
               ref={listRef}
-              className="space-y-1 border-l border-white/[0.08]"
+              className="space-y-1 border-l border-white/[0.08] light:border-zinc-200"
             >
               {headings.map((heading) => {
                 const isActive = activeId === heading.id;
@@ -1775,10 +1780,10 @@ function OnThisPageInner({
                         isSub ? "py-1.5 pl-6 text-[12px]" : "py-1.5 pl-3.5 text-[13px]"
                       } ${
                         isActive
-                          ? "docs-toc-link-active translate-x-0.5 bg-gradient-to-r from-orange-500/[0.10] via-orange-500/[0.04] to-transparent font-medium text-orange-300 shadow-[inset_0_1px_0_rgba(224,123,57,0.12)]"
+                          ? "docs-toc-link-active translate-x-0.5 bg-gradient-to-r from-orange-500/[0.10] via-orange-500/[0.04] to-transparent font-medium text-orange-300 shadow-[inset_0_1px_0_rgba(224,123,57,0.12)] light:from-orange-500/[0.12] light:text-orange-700 light:shadow-none"
                           : isSub
-                            ? "text-zinc-500 hover:bg-white/[0.025] hover:text-zinc-300"
-                            : "font-medium text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-100"
+                            ? "text-zinc-500 hover:bg-white/[0.025] hover:text-zinc-300 light:text-zinc-500 light:hover:bg-zinc-100 light:hover:text-zinc-800"
+                            : "font-medium text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-100 light:text-zinc-600 light:hover:bg-zinc-100 light:hover:text-zinc-900"
                       }`}
                     >
                       <span className="line-clamp-2">{heading.text}</span>
@@ -1793,7 +1798,7 @@ function OnThisPageInner({
         <div
           data-toc-back-to-top=""
           aria-hidden={!showBackToTop}
-          className={`mt-auto shrink-0 border-t border-white/[0.06] pt-3 ${
+          className={`mt-auto shrink-0 border-t border-white/[0.06] pt-3 light:border-zinc-200 ${
             transitionsEnabled
               ? "transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]"
               : ""
@@ -1808,7 +1813,7 @@ function OnThisPageInner({
             disabled={!showBackToTop}
             tabIndex={showBackToTop ? 0 : -1}
             onClick={scrollToTop}
-            className="group inline-flex items-center gap-1.5 rounded-sm py-1 text-[11.5px] font-medium text-zinc-400 transition-colors duration-150 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060607]"
+            className="group inline-flex items-center gap-1.5 rounded-sm py-1 text-[11.5px] font-medium text-zinc-400 transition-colors duration-150 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060607] light:text-zinc-600 light:hover:text-zinc-950 light:focus-visible:ring-offset-[#fafafa]"
           >
             <svg
               aria-hidden="true"

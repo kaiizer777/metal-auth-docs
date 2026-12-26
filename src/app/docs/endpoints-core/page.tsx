@@ -496,6 +496,11 @@ export default function EndpointsCorePage() {
             ],
             [
               "POST",
+              "/auth/verify/resend",
+              "Public, no CSRF. Reissues a single live verification link without revealing whether the address is registered (requires a transactional store).",
+            ],
+            [
+              "POST",
               "/auth/password/reset-request",
               "Public, no CSRF. Anti-enumeration 200 OK.",
             ],
@@ -574,7 +579,10 @@ export default function EndpointsCorePage() {
           Public, no CSRF. On success it sets the <code>sid</code> session cookie
           (HttpOnly) and the <code>csrf_token</code> cookie (readable by JavaScript
           for double-submit CSRF). When 2FA is enabled it returns a{" "}
-          <code>challenge_token</code> instead of a session.
+          <code>challenge_token</code> instead of a session. Login never returns{" "}
+          <StatusBadge status={200} label="OK" /> without a credential (cookie,
+          bearer token, or 2FA challenge), and the bare auth router carries a
+          session service so password logins complete.
         </p>
         <Code
           syncKey="endpoints-core-language"
@@ -597,7 +605,12 @@ export default function EndpointsCorePage() {
           row via <code>SessionService::revoke_by_hash</code> — fenced and idempotent,
           an absent token returns <code>Ok</code>, store errors propagate, and with no
           database backend feature compiled the call fails closed with{" "}
-          <code>AppError::Internal</code>. The handler calls only this service method.
+          <code>AppError::Internal</code>. The handler calls only this service
+          method. Logout revokes every distinct session presented (cookie values
+          or bearer token, up to 8 distinct values); presenting more than 8
+          distinct values, or 2 distinct session cookie values without a bearer
+          token, is rejected with <code>SessionInvalid</code> before any
+          revocation.
         </p>
         <Code
           syncKey="endpoints-core-language"
@@ -624,10 +637,22 @@ export default function EndpointsCorePage() {
         />
       </Section>
 
+      <Section title="POST /auth/verify/resend">
+        <p>
+          Public, no CSRF. Reissues a single live verification link without
+          revealing whether the address is registered. Resend requires a
+          transactional store; on a non-transactional store it returns success
+          without issuing a verification link.
+        </p>
+      </Section>
+
       <Section title="POST /auth/password/reset-request">
         <p>
           Public, no CSRF. Always returns <StatusBadge status={200} label="OK" />,
-          whether or not the account exists, to avoid enumeration.
+          whether or not the account exists, to avoid enumeration. Transaction
+          storage failures are neutralized so responses do not leak account
+          existence or internal errors; initial account lookup failures still
+          propagate.
         </p>
         <Code
           syncKey="endpoints-core-language"
@@ -642,7 +667,7 @@ export default function EndpointsCorePage() {
       <Section title="POST /auth/password/reset">
         <p>
           Public, no CSRF. Validates the reset token and the new password, then
-          updates the credential.
+          updates the credential and marks the account&apos;s email verified.
         </p>
         <Code
           syncKey="endpoints-core-language"

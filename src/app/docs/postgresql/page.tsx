@@ -77,6 +77,14 @@ export default function PostgresqlPage() {
           primary key with a 32-byte CHECK, <code>expires_at</code> TIMESTAMPTZ
           NOT NULL, index <code>idx_consumed_oauth_states_expires_at</code>).
         </p>
+        <p>
+          PostgreSQL also indexes <code>verification_tokens.expires_at</code>{" "}
+          and <code>password_reset_tokens.expires_at</code> so periodic token
+          reapers seek instead of scanning the tables. Transactions retry
+          transient deadlocks and serialization failures by structured database
+          error code, and OAuth <code>link_account</code> applies NFC email
+          normalization.
+        </p>
       </Section>
     </div>
   );

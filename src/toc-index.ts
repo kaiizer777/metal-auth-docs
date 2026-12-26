@@ -38,6 +38,11 @@ const RAW_TOC_ROUTES: Record<string, readonly TocEntry[]> = {
     ["Defaults"],
   ],
   "/docs/changelog": [
+    ["v0.3.0"],
+    ["v0.3.0 breaking changes"],
+    ["v0.3.0 added"],
+    ["v0.3.0 fixed"],
+    ["Upgrading from v0.2.0"],
     ["v0.2.0"],
     ["v0.2.0 breaking changes"],
     ["v0.2.0 fixed"],

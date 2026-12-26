@@ -294,21 +294,24 @@ export default function GettingStarted() {
         <Code code={AUTH_PROVIDER_TSX} lang="tsx" />
       </Section>
       <Section title="Reading order">
-        <div className="overflow-hidden rounded-lg border border-zinc-800 border-t-white/10 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-          <pre className="whitespace-pre-wrap break-words px-2 py-3.5 font-mono text-[12px] leading-[1.55] text-zinc-200">
-            <code className="block">
-              <span className="text-zinc-500"># Suggested path through these docs</span>
-              {"\n"}
-              {READING_ORDER.map((item, index) => (
-                <span key={item}>
-                  {index > 0 && (
-                    <span className="mx-[3.5px] text-[14px] leading-none">→</span>
-                  )}
+        <div className="overflow-hidden rounded-lg border border-zinc-800 border-t-white/10 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 px-3.5 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.35)] light:border-[#d8d2c7] light:from-[#ece8e0] light:to-[#e7e2d9] light:shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+          <p className="mb-2 font-mono text-[11px] leading-[1.5] text-zinc-500 light:text-zinc-600">
+            # Suggested path through these docs
+          </p>
+          <div className="flex flex-nowrap items-center justify-between gap-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] leading-[1.5] text-zinc-200 light:text-zinc-800">
+            {READING_ORDER.map((item, index) => (
+              <span key={item} className="inline-flex shrink-0 items-center gap-1">
+                {index > 0 && (
+                  <span aria-hidden="true" className="text-zinc-500 light:text-zinc-400">
+                    →
+                  </span>
+                )}
+                <span className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-zinc-200 light:border-[#d1cabd] light:bg-[#f6f4ef] light:text-zinc-800 light:shadow-[0_1px_1px_rgba(28,25,23,0.04)]">
                   {item}
                 </span>
-              ))}
-            </code>
-          </pre>
+              </span>
+            ))}
+          </div>
         </div>
       </Section>
       <Section title="Where detail lives">

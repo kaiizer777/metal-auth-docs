@@ -124,6 +124,16 @@ export default function MiddlewareCsrfPage() {
             <code>/auth/totp/backup</code> authenticate with a body-borne
             challenge token and are intentionally outside the CSRF layer.
           </p>
+          <p>
+            On logout with conflicting session cookies, a CSRF-protected route
+            returns <code>403</code> unless an authenticated session and its
+            matching CSRF pair are present (in which case logout returns{" "}
+            <code>401</code> without a bearer token, or <code>204</code>{" "}
+            clearing cookies); a route without CSRF protection returns{" "}
+            <code>401</code> without a bearer token, or <code>204</code>{" "}
+            clearing cookies. A conflicting cookie is never treated as a
+            successful logout by itself.
+          </p>
         </Callout>
       </Section>
 
@@ -168,7 +178,12 @@ export default function MiddlewareCsrfPage() {
         <p>
           The session cookie is named <code>sid</code> by default
           (<code>SESSION_COOKIE_NAME</code>), and the CSRF cookie is always{" "}
-          <code>csrf_token</code>.
+          <code>csrf_token</code>. Startup rejects{" "}
+          <code>OAUTH_STATE_COOKIE_NAME</code> if it collides with the session,
+          CSRF, or TOTP challenge cookie name. Embedders and middleware that
+          must fail closed on conflicting session cookies should use{" "}
+          <code>CookieResolution</code> and <code>resolve_cookie</code> rather
+          than the lossy <code>read_session_cookie</code> wrapper.
         </p>
       </Section>
 

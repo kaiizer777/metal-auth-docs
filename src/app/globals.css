@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light ([data-theme="light"] &, &[data-theme="light"]);
 
 @theme {
   --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
@@ -43,37 +44,37 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg-base: #fafafa;
-  --bg-t1: #f4f4f5;
-  --bg-t2: #e9e9ec;
-  --bg-code: #f5f5f7;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #6e6e77;
-  --accent: #c2591a;
-  --accent-dim: rgba(194, 89, 26, 0.12);
-  --accent-line: rgba(194, 89, 26, 0.45);
-  --border-top: rgba(0, 0, 0, 0.08);
-  --border-bottom: rgba(0, 0, 0, 0.16);
-  --border-side: rgba(0, 0, 0, 0.06);
-  --shadow-t1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
-  --shadow-t2: 0 4px 16px rgba(0, 0, 0, 0.1), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-  --header-bg: rgba(250, 250, 250, 0.85);
-  --header-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
-  --scrollbar-thumb: #c4c4cc;
-  --inline-code-bg: rgba(244, 244, 245, 0.95);
-  --inline-code-border: rgba(0, 0, 0, 0.12);
-  --inline-code-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
-  --code-line-hl-bg: rgba(194, 89, 26, 0.08);
-  --syn-keyword: #0550ae;
-  --syn-lifetime: #0e7a6d;
-  --syn-string: #a31515;
-  --syn-comment: #3d7a3d;
-  --syn-type: #0e7a6d;
-  --syn-fn: #795e26;
-  --syn-punct: #5c5c66;
-  --syn-number: #098658;
-  --syn-macro: #8250df;
+  --bg-base: #f6f4ef;
+  --bg-t1: #ece8e0;
+  --bg-t2: #e3ded4;
+  --bg-code: #ece8e0;
+  --text-primary: #1c1917;
+  --text-secondary: #44403c;
+  --text-muted: #57534e;
+  --accent: #b84d12;
+  --accent-dim: rgba(184, 77, 18, 0.1);
+  --accent-line: rgba(184, 77, 18, 0.45);
+  --border-top: rgba(28, 25, 23, 0.09);
+  --border-bottom: rgba(28, 25, 23, 0.15);
+  --border-side: rgba(28, 25, 23, 0.07);
+  --shadow-t1: 0 1px 2px rgba(28, 25, 23, 0.05), 0 0 0 1px rgba(28, 25, 23, 0.05);
+  --shadow-t2: 0 4px 16px rgba(28, 25, 23, 0.07), 0 0 0 1px rgba(28, 25, 23, 0.06);
+  --header-bg: rgba(246, 244, 239, 0.92);
+  --header-shadow: 0 1px 0 rgba(28, 25, 23, 0.07), 0 2px 8px rgba(28, 25, 23, 0.03);
+  --scrollbar-thumb: rgba(28, 25, 23, 0.16);
+  --inline-code-bg: #e7e2d9;
+  --inline-code-border: rgba(28, 25, 23, 0.12);
+  --inline-code-shadow: inset 0 1px 1px rgba(28, 25, 23, 0.03);
+  --code-line-hl-bg: rgba(184, 77, 18, 0.09);
+  --syn-keyword: #044399;
+  --syn-lifetime: #0a665b;
+  --syn-string: #941111;
+  --syn-comment: #346934;
+  --syn-type: #0a665b;
+  --syn-fn: #664d14;
+  --syn-punct: #47474f;
+  --syn-number: #076e47;
+  --syn-macro: #6b3bc4;
 }
 
 html {

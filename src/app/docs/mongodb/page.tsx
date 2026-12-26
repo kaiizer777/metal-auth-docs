@@ -65,6 +65,15 @@ export default function MongodbPage() {
           index on <code>expires_at</code>{" "}
           (<code>idx_consumed_oauth_states_ttl</code>).
         </p>
+        <p>
+          Mongo flows apply NFC email normalization.{" "}
+          <code>POST /auth/verify/resend</code> and password reset token
+          rotation require a transactional store: on non-transactional MongoDB
+          deployments (such as standalone instances without replica-set
+          transactions), resend returns success without issuing a verification
+          link, and password reset requests skip dummy reset outbox writes and
+          return success without issuing a token or sending email.
+        </p>
       </Section>
       <Section title="Operation budget">
         <p>
