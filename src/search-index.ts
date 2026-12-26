@@ -38,7 +38,7 @@ const PAGE_ENRICHMENTS: Record<string, PageEnrichment> = {
     sections: [
       {
         title: "Cargo dependency",
-        blurb: "Add the metal-auth 0.2.0 crate, axum 0.8, and tokio to Cargo.toml.",
+        blurb: "Add the metal-auth 0.3.0 crate, axum 0.8, and tokio to Cargo.toml.",
       },
       {
         title: "Feature flags",
@@ -71,6 +71,18 @@ const PAGE_ENRICHMENTS: Record<string, PageEnrichment> = {
   "/docs/changelog": {
     keywords: [
       "CHANGELOG",
+      "v0.3.0",
+      "0.3.0",
+      "CookieResolution",
+      "resolve_cookie",
+      "read_session_cookie",
+      "OAUTH_STATE_COOKIE_NAME",
+      "link_account_op",
+      "JsonBodyError",
+      "__Host-",
+      "__Secure-",
+      "resend",
+      "Argon2",
       "v0.2.0",
       "0.2.0",
       "v0.1.0",
@@ -94,8 +106,31 @@ const PAGE_ENRICHMENTS: Record<string, PageEnrichment> = {
     ],
     sections: [
       {
+        title: "v0.3.0",
+        blurb: "Latest release (2026-12-26) with GitHub Release and crates.io links.",
+      },
+      {
+        title: "v0.3.0 breaking changes",
+        blurb:
+          "Cookie collision and prefix checks, fail-closed CookieResolution/resolve_cookie, and link_account_op body validation.",
+      },
+      {
+        title: "v0.3.0 added",
+        blurb:
+          "POST /auth/verify/resend endpoint requiring a transactional store without revealing account existence.",
+      },
+      {
+        title: "v0.3.0 fixed",
+        blurb:
+          "Argon2 rehash on login, TOTP router guard, Facebook OAuth email trust, multi-session logout, NFC normalization, SQL retries, and token indexes.",
+      },
+      {
+        title: "Upgrading from v0.2.0",
+        blurb: "Step-by-step checklist for migrating from metal-auth 0.2.0 to 0.3.0.",
+      },
+      {
         title: "v0.2.0",
-        blurb: "Latest release (2026-12-19) with GitHub Release and crates.io links.",
+        blurb: "Release (2026-12-19) with GitHub Release and crates.io links.",
       },
       {
         title: "v0.2.0 breaking changes",
